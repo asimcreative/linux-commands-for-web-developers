@@ -715,6 +715,331 @@
       "examples": [
         { "cmd": "vmstat 1 5", "note": "Five one-second samples. Non-zero `si`/`so` means the server is swapping" }
       ]
+    },
+    {
+      "id": "systemctl", "name": "systemctl", "category": "services",
+      "summary": "Control systemd services: start, stop, reload, enable at boot and check status.",
+      "tags": ["service", "restart", "reload", "boot"],
+      "examples": [
+        { "cmd": "sudo systemctl status nginx", "note": "Is it running, since when, and the last log lines" },
+        { "cmd": "sudo systemctl reload nginx", "note": "Apply config changes without dropping connections" },
+        { "cmd": "sudo systemctl restart php8.3-fpm", "note": "Restart PHP-FPM (clears OPcache)" },
+        { "cmd": "sudo systemctl enable --now redis-server", "note": "Start now and on every boot" },
+        { "cmd": "systemctl --failed", "note": "Services that failed to start" },
+        { "cmd": "systemctl list-units --type=service --state=running", "note": "Everything that is running" },
+        { "cmd": "sudo systemctl edit nginx", "note": "Create an override file (e.g. raise `LimitNOFILE`) instead of editing the vendor unit" },
+        { "cmd": "sudo systemctl daemon-reload", "note": "Reload unit files after you add or change one" }
+      ],
+      "tips": ["Service names differ: `php8.3-fpm`, `mysql` or `mariadb`, `redis-server` on Ubuntu; `php-fpm`, `mysqld` or `mariadb`, `redis` on RHEL-family systems."]
+    },
+    {
+      "id": "journalctl", "name": "journalctl", "category": "services",
+      "summary": "Read logs collected by systemd for any service.",
+      "tags": ["logs", "service logs"],
+      "examples": [
+        { "cmd": "sudo journalctl -u nginx -f", "note": "Follow one service" },
+        { "cmd": "sudo journalctl -u php8.3-fpm --since '1 hour ago'", "note": "Recent PHP-FPM messages (pool warnings, crashes)" },
+        { "cmd": "sudo journalctl -p err -b", "note": "Errors since the last boot" },
+        { "cmd": "sudo journalctl -u laravel-worker -n 200 --no-pager", "note": "Last 200 lines of a custom unit" },
+        { "cmd": "journalctl --disk-usage", "note": "How much space the journal uses" },
+        { "cmd": "sudo journalctl --vacuum-time=14d", "note": "Delete journal entries older than 14 days" }
+      ]
+    },
+    {
+      "id": "service", "name": "service", "category": "services",
+      "summary": "Older, distro-neutral wrapper to control services. Still works on systemd systems.",
+      "examples": [
+        { "cmd": "sudo service nginx reload", "note": "Same as `systemctl reload nginx`" },
+        { "cmd": "service --status-all", "note": "Quick list of init scripts and their state" }
+      ]
+    },
+    {
+      "id": "systemd-analyze", "name": "systemd-analyze", "category": "services",
+      "summary": "Analyse boot time and verify unit files.",
+      "examples": [
+        { "cmd": "systemd-analyze blame | head", "note": "Slowest services at boot" },
+        { "cmd": "systemd-analyze verify /etc/systemd/system/laravel-worker.service", "note": "Check a unit file you wrote" },
+        { "cmd": "systemd-analyze calendar 'Mon..Fri 02:00'", "note": "Test a timer schedule expression" }
+      ]
+    },
+    {
+      "id": "systemd-run", "name": "systemd-run", "category": "services",
+      "summary": "Run a one-off command as a transient service, with limits and logs.",
+      "examples": [
+        { "cmd": "sudo systemd-run --unit=reindex -p MemoryMax=1G php /var/www/example.com/artisan scout:import", "note": "Long task with a memory cap; read output with `journalctl -u reindex`" },
+        { "cmd": "sudo systemd-run --on-active=30m systemctl restart php8.3-fpm", "note": "Schedule a one-off command in 30 minutes" }
+      ]
+    },
+    {
+      "id": "hostnamectl", "name": "hostnamectl", "category": "services",
+      "summary": "Show or set the server hostname and OS details.",
+      "examples": [
+        { "cmd": "hostnamectl", "note": "Hostname, OS, kernel and virtualisation type" },
+        { "cmd": "sudo hostnamectl set-hostname web1.example.com", "note": "Set the hostname (also update `/etc/hosts`)" }
+      ]
+    },
+    {
+      "id": "timedatectl", "name": "timedatectl", "category": "services",
+      "summary": "Show or set the time zone and NTP time sync.",
+      "tags": ["timezone", "time"],
+      "examples": [
+        { "cmd": "timedatectl", "note": "Current time, time zone and whether NTP sync is active" },
+        { "cmd": "sudo timedatectl set-timezone Asia/Karachi", "note": "Pakistan Standard Time (UTC+5)" },
+        { "cmd": "timedatectl list-timezones | grep Asia", "note": "Find a zone name" }
+      ],
+      "tips": ["Many teams keep servers on UTC and set the app time zone in config instead (`APP_TIMEZONE` or `config/app.php` in Laravel). Cron uses the system zone."]
+    },
+    {
+      "id": "shutdown", "name": "shutdown", "category": "services",
+      "summary": "Reboot or power off the server, now or later.",
+      "aliases": ["reboot"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo shutdown -r +5 'Kernel update, back in 2 minutes'", "note": "Reboot in 5 minutes and warn logged in users" },
+        { "cmd": "sudo shutdown -c", "note": "Cancel a scheduled shutdown" },
+        { "cmd": "sudo reboot", "note": "Reboot now" }
+      ],
+      "tips": ["On Ubuntu, `/var/run/reboot-required` exists when an update needs a reboot."]
+    },
+    {
+      "id": "supervisorctl", "name": "supervisorctl", "category": "services",
+      "summary": "Control programs managed by Supervisor, such as Laravel queue workers.",
+      "tags": ["queue", "laravel", "horizon", "workers"],
+      "examples": [
+        { "cmd": "sudo supervisorctl status", "note": "State of every program" },
+        { "cmd": "sudo supervisorctl reread && sudo supervisorctl update", "note": "Load new or changed program configs" },
+        { "cmd": "sudo supervisorctl restart 'laravel-worker:*'", "note": "Restart all processes in a group" },
+        { "cmd": "sudo supervisorctl tail -f laravel-worker:laravel-worker_00", "note": "Follow one worker's output" }
+      ],
+      "tips": ["After a deploy, `php artisan queue:restart` lets workers finish their current job and exit, and Supervisor starts fresh ones."]
+    },
+    {
+      "id": "nginx", "name": "nginx", "category": "webserver",
+      "summary": "Test, inspect and signal the nginx web server.",
+      "tags": ["config test", "reload", "502", "server block"],
+      "examples": [
+        { "cmd": "sudo nginx -t", "note": "Test the configuration. Always run before a reload" },
+        { "cmd": "sudo nginx -t && sudo systemctl reload nginx", "note": "Reload only if the test passes" },
+        { "cmd": "sudo nginx -T | grep -n 'server_name'", "note": "Dump the full merged config and find every server name" },
+        { "cmd": "nginx -V 2>&1 | tr ' ' '\\n' | grep module", "note": "Compiled-in modules" }
+      ],
+      "tips": ["Site configs live in `/etc/nginx/sites-available/` (Debian) or `/etc/nginx/conf.d/` (RHEL). A 502 usually means PHP-FPM is down or the socket path in `fastcgi_pass` is wrong."]
+    },
+    {
+      "id": "apachectl", "name": "apachectl", "category": "webserver",
+      "summary": "Test and control Apache httpd.",
+      "aliases": ["apache2ctl", "httpd"],
+      "examples": [
+        { "cmd": "sudo apachectl configtest", "note": "Syntax check (prints `Syntax OK`)" },
+        { "cmd": "sudo apachectl -S", "note": "Which virtual host answers which domain" },
+        { "cmd": "sudo apachectl -M | grep -E 'rewrite|headers|ssl'", "note": "Is mod_rewrite loaded" },
+        { "cmd": "sudo apachectl graceful", "note": "Reload without dropping connections" }
+      ]
+    },
+    {
+      "id": "a2ensite", "name": "a2ensite", "category": "webserver",
+      "summary": "Enable or disable Apache sites and modules on Debian/Ubuntu.",
+      "aliases": ["a2dissite", "a2enmod", "a2dismod"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo a2ensite example.com.conf && sudo systemctl reload apache2", "note": "Enable a site" },
+        { "cmd": "sudo a2dissite 000-default.conf", "note": "Disable the default site" },
+        { "cmd": "sudo a2enmod rewrite headers ssl", "note": "Enable modules Laravel and WordPress need" }
+      ]
+    },
+    {
+      "id": "php", "name": "php", "category": "webserver",
+      "summary": "The PHP command line: versions, modules, ini files, linting and one-liners.",
+      "tags": ["php version", "extensions", "php.ini"],
+      "examples": [
+        { "cmd": "php -v", "note": "CLI version (can differ from the PHP-FPM version serving the site)" },
+        { "cmd": "php -m | grep -iE 'intl|gd|redis|zip'", "note": "Check required extensions" },
+        { "cmd": "php --ini", "note": "Which php.ini and extra .ini files are loaded" },
+        { "cmd": "php -i | grep -E 'memory_limit|upload_max_filesize|post_max_size'", "note": "Effective values for the CLI" },
+        { "cmd": "php -l app/Http/Controllers/HomeController.php", "note": "Syntax check a file" },
+        { "cmd": "php -S 127.0.0.1:8000 -t public", "note": "Built-in development server" },
+        { "cmd": "php -r 'echo password_hash(\"secret\", PASSWORD_DEFAULT), PHP_EOL;'", "note": "Run a quick snippet" }
+      ],
+      "tips": ["CLI and FPM read different ini files: `/etc/php/8.3/cli/php.ini` and `/etc/php/8.3/fpm/php.ini` on Ubuntu."]
+    },
+    {
+      "id": "php-fpm", "name": "php-fpm", "category": "webserver",
+      "summary": "Test and inspect the PHP FastCGI Process Manager that serves PHP behind nginx.",
+      "tags": ["fpm", "pool", "502", "pm.max_children"],
+      "examples": [
+        { "cmd": "sudo php-fpm8.3 -t", "note": "Test pool configs (Ubuntu binary name; plain `php-fpm -t` on RHEL)" },
+        { "cmd": "ls /run/php/", "note": "Find the socket path to use in nginx `fastcgi_pass`" },
+        { "cmd": "sudo grep -E '^pm' /etc/php/8.3/fpm/pool.d/www.conf", "note": "Current process manager settings" },
+        { "cmd": "sudo grep 'max_children' /var/log/php8.3-fpm.log", "note": "\"server reached pm.max_children\" warnings mean you need more workers or faster requests" }
+      ],
+      "tips": ["Rough sizing: `pm.max_children` = RAM you can give PHP divided by the average worker size (check with `ps -o rss -C php-fpm8.3`)."]
+    },
+    {
+      "id": "update-alternatives", "name": "update-alternatives", "category": "webserver",
+      "summary": "Switch the default `php` (or other) binary when several versions are installed.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo update-alternatives --config php", "note": "Pick the CLI PHP version interactively" },
+        { "cmd": "sudo update-alternatives --set php /usr/bin/php8.3", "note": "Set it in a script" }
+      ],
+      "tips": ["This changes the CLI only. The site's version is whichever PHP-FPM socket nginx points at."]
+    },
+    {
+      "id": "composer", "name": "composer", "category": "webserver",
+      "summary": "PHP dependency manager, as you run it on servers.",
+      "tags": ["vendor", "autoload", "deploy"],
+      "examples": [
+        { "cmd": "composer install --no-dev --optimize-autoloader --no-interaction", "note": "Production install from `composer.lock`" },
+        { "cmd": "composer check-platform-reqs", "note": "Does this server have the PHP version and extensions the lock file needs" },
+        { "cmd": "COMPOSER_MEMORY_LIMIT=-1 composer update vendor/package", "note": "Update one package without hitting the memory limit" },
+        { "cmd": "composer diagnose", "note": "Network, auth and config problems" }
+      ],
+      "tips": ["Run `composer update` on your machine and commit the lock file. Servers should only run `composer install`."]
+    },
+    {
+      "id": "artisan", "name": "php artisan", "category": "webserver",
+      "summary": "Laravel's console, the commands you run during deploys and incidents.",
+      "aliases": ["artisan"],
+      "tags": ["laravel", "deploy", "cache", "queue"],
+      "examples": [
+        { "cmd": "php artisan down --retry=60 --secret=let-me-in", "note": "Maintenance mode; visit `/let-me-in` to bypass it yourself" },
+        { "cmd": "php artisan migrate --force", "note": "Run migrations in production (no confirmation prompt)" },
+        { "cmd": "php artisan optimize", "note": "Cache config, routes, events and views" },
+        { "cmd": "php artisan optimize:clear", "note": "Clear every cache when config changes are ignored" },
+        { "cmd": "php artisan queue:restart", "note": "Tell workers to reload new code after a deploy" },
+        { "cmd": "php artisan schedule:list", "note": "Scheduled tasks and when they run next" },
+        { "cmd": "php artisan up", "note": "Leave maintenance mode" }
+      ]
+    },
+    {
+      "id": "wp", "name": "wp", "category": "webserver",
+      "summary": "WP-CLI: manage WordPress from the shell, much faster than wp-admin.",
+      "aliases": ["wp-cli"],
+      "tags": ["wordpress", "search replace", "plugins"],
+      "examples": [
+        { "cmd": "wp core version && wp plugin list --update=available", "note": "WordPress version and plugins with updates" },
+        { "cmd": "wp search-replace 'http://staging.example.com' 'https://example.com' --all-tables --dry-run", "note": "Safe URL change after a migration (handles serialized data); drop `--dry-run` to apply" },
+        { "cmd": "wp plugin deactivate --all", "note": "Rule out plugins when the site white-screens" },
+        { "cmd": "wp user create editor2 editor@example.com --role=editor", "note": "Add a user" },
+        { "cmd": "wp cache flush && wp transient delete --all", "note": "Clear object cache and transients" },
+        { "cmd": "wp core verify-checksums", "note": "Detect modified core files after a hack" }
+      ],
+      "tips": ["Run it as the site owner, not root: `sudo -u www-data wp ...` or add `--allow-root` only when you must."]
+    },
+    {
+      "id": "certbot", "name": "certbot", "category": "webserver",
+      "summary": "Get and renew free Let's Encrypt TLS certificates.",
+      "tags": ["ssl", "https", "lets encrypt", "tls"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo certbot --nginx -d example.com -d www.example.com", "note": "Get a certificate and update the nginx config" },
+        { "cmd": "sudo certbot certificates", "note": "Installed certificates and expiry dates" },
+        { "cmd": "sudo certbot renew --dry-run", "note": "Test that automatic renewal will work" },
+        { "cmd": "sudo certbot certonly --webroot -w /var/www/example.com/public -d example.com", "note": "Certificate only, without touching the server config" }
+      ]
+    },
+    {
+      "id": "openssl", "name": "openssl", "category": "webserver",
+      "summary": "Inspect certificates, test TLS connections and make random secrets.",
+      "tags": ["ssl", "certificate expiry", "csr"],
+      "examples": [
+        { "cmd": "openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -dates -subject -issuer", "note": "Live certificate dates, subject and issuer" },
+        { "cmd": "openssl x509 -in /etc/letsencrypt/live/example.com/fullchain.pem -noout -enddate", "note": "Expiry date of a certificate file" },
+        { "cmd": "openssl req -new -newkey rsa:2048 -nodes -keyout example.com.key -out example.com.csr", "note": "Private key and CSR for a paid certificate" },
+        { "cmd": "openssl rand -base64 32", "note": "Random secret for an API token or app key" }
+      ]
+    },
+    {
+      "id": "htpasswd", "name": "htpasswd", "category": "webserver",
+      "summary": "Create users for HTTP basic auth (password protect a staging site).",
+      "examples": [
+        { "cmd": "sudo htpasswd -c /etc/nginx/.htpasswd client", "note": "Create the file with the first user (`-c` overwrites)" },
+        { "cmd": "sudo htpasswd /etc/nginx/.htpasswd developer", "note": "Add another user" }
+      ],
+      "tips": ["Comes with `apache2-utils` (Debian) or `httpd-tools` (RHEL). In nginx: `auth_basic \"Staging\"; auth_basic_user_file /etc/nginx/.htpasswd;`."]
+    },
+    {
+      "id": "ab", "name": "ab", "category": "webserver",
+      "summary": "ApacheBench: quick load test of a URL.",
+      "tags": ["benchmark", "load test"],
+      "examples": [
+        { "cmd": "ab -n 500 -c 20 https://staging.example.com/", "note": "500 requests, 20 at a time. Look at requests per second and failed requests" },
+        { "cmd": "ab -n 200 -c 10 -H 'Accept-Encoding: gzip' https://staging.example.com/api/products", "note": "With a header" }
+      ],
+      "danger": "Only load test servers you own, and prefer staging."
+    },
+    {
+      "id": "ea-php", "name": "ea-php", "category": "cpanel",
+      "summary": "EasyApache 4 PHP binaries on cPanel servers, one per installed version.",
+      "tags": ["cpanel php version", "cron php"],
+      "examples": [
+        { "cmd": "/opt/cpanel/ea-php83/root/usr/bin/php -v", "note": "Run a specific PHP version's CLI" },
+        { "cmd": "/opt/cpanel/ea-php83/root/usr/bin/php /home/example/laravel/artisan schedule:run >> /dev/null 2>&1", "note": "Laravel scheduler line for a cPanel cron job" },
+        { "cmd": "ls /opt/cpanel/ | grep ea-php", "note": "Installed PHP versions" },
+        { "cmd": "/usr/local/bin/ea-php83 -v", "note": "Shorter wrapper path that also exists on most servers" }
+      ],
+      "tips": ["Plain `php` on a cPanel server is the system default version, which may not be the version your domain uses (MultiPHP Manager). If output shows `Content-type:` headers, you are running the CGI binary; use the `/opt/cpanel/.../bin/php` path."]
+    },
+    {
+      "id": "uapi", "name": "uapi", "category": "cpanel",
+      "summary": "cPanel's API from the shell: run as the account user, or as root with `--user`.",
+      "examples": [
+        { "cmd": "uapi --output=jsonpretty DomainInfo list_domains", "note": "Main, addon, sub and parked domains of your account" },
+        { "cmd": "uapi --output=jsonpretty Mysql list_databases", "note": "Databases of the account" },
+        { "cmd": "uapi --output=jsonpretty Email list_pops", "note": "Email accounts" },
+        { "cmd": "sudo uapi --user=example --output=jsonpretty DomainInfo list_domains", "note": "Same, as root for any account" }
+      ]
+    },
+    {
+      "id": "whmapi1", "name": "whmapi1", "category": "cpanel",
+      "summary": "WHM API from the shell (root only).",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo whmapi1 listaccts", "note": "Every cPanel account" },
+        { "cmd": "sudo whmapi1 accountsummary user=example", "note": "Plan, disk usage, IP and suspension state of one account" },
+        { "cmd": "sudo whmapi1 php_get_installed_versions", "note": "Installed EasyApache PHP versions" },
+        { "cmd": "sudo whmapi1 version", "note": "cPanel and WHM version" }
+      ]
+    },
+    {
+      "id": "restartsrv", "name": "restartsrv", "category": "cpanel",
+      "summary": "cPanel's scripts to restart a service the way cPanel expects.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo /scripts/restartsrv_httpd", "note": "Restart Apache" },
+        { "cmd": "sudo /scripts/restartsrv_mysql", "note": "Restart MySQL or MariaDB" },
+        { "cmd": "sudo /scripts/restartsrv_apache_php_fpm", "note": "Restart every account's PHP-FPM pools" },
+        { "cmd": "sudo /scripts/restartsrv_httpd --status", "note": "Status only" }
+      ]
+    },
+    {
+      "id": "pkgacct", "name": "pkgacct", "category": "cpanel",
+      "summary": "Make a full cPanel account backup, and restore it with `restorepkg`.",
+      "aliases": ["restorepkg"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo /scripts/pkgacct example /home/backups", "note": "Files, databases, email and DNS into one archive" },
+        { "cmd": "sudo /scripts/restorepkg /home/backups/cpmove-example.tar.gz", "note": "Restore that archive on another server" }
+      ]
+    },
+    {
+      "id": "upcp", "name": "upcp", "category": "cpanel",
+      "summary": "Update cPanel and WHM.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo /scripts/upcp", "note": "Run the nightly update now" },
+        { "cmd": "sudo /scripts/upcp --force", "note": "Force a full reinstall of the current build to repair files" }
+      ]
+    },
+    {
+      "id": "cagefsctl", "name": "cagefsctl", "category": "cpanel",
+      "summary": "CloudLinux CageFS control: refresh the per-user filesystem after installing tools.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo cagefsctl --force-update", "note": "Make newly installed binaries visible inside users' cages" },
+        { "cmd": "sudo cagefsctl --remount-all", "note": "Remount all cages after config changes" }
+      ],
+      "tips": ["Only on CloudLinux. If a user's SSH cannot see a tool root installed, this is usually why."]
     }
   ]
 }
