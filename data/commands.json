@@ -393,6 +393,328 @@
       "examples": [
         { "cmd": "strings suspicious.jpg | grep -i php", "note": "Look for PHP code hidden inside an uploaded image" }
       ]
+    },
+    {
+      "id": "chmod", "name": "chmod", "category": "permissions",
+      "summary": "Change file and directory permissions (mode bits).",
+      "tags": ["permission denied", "755", "644", "403 forbidden"],
+      "examples": [
+        { "cmd": "chmod 644 .htaccess", "note": "Owner read/write, everyone else read" },
+        { "cmd": "chmod 600 .env", "note": "Only the owner can read secrets" },
+        { "cmd": "chmod +x deploy.sh", "note": "Make a script executable" },
+        { "cmd": "chmod -R ug+rwX storage bootstrap/cache", "note": "Laravel writable folders; capital `X` adds execute to directories only" },
+        { "cmd": "chmod 2775 /var/www/example.com", "note": "setgid: new files inherit the folder's group" }
+      ],
+      "tips": [
+        "Numbers are owner/group/other, each the sum of read 4, write 2, execute 1. `755` = rwxr-xr-x, `644` = rw-r--r--.",
+        "Never use `777`. If PHP cannot write, fix the owner or group instead."
+      ]
+    },
+    {
+      "id": "chown", "name": "chown", "category": "permissions",
+      "summary": "Change the owner and group of files.",
+      "tags": ["owner", "www-data", "permission denied"],
+      "examples": [
+        { "cmd": "sudo chown -R deploy:www-data /var/www/example.com", "note": "Deploy user owns the code, web server group can read it" },
+        { "cmd": "sudo chown -R www-data:www-data storage bootstrap/cache", "note": "Let PHP-FPM write cache and logs" },
+        { "cmd": "sudo chown -h deploy:deploy current", "note": "Change the symlink itself, not its target" }
+      ],
+      "tips": ["The web server user is `www-data` on Debian/Ubuntu, `nginx` or `apache` on RHEL-family systems, and the account user itself on cPanel."]
+    },
+    {
+      "id": "chgrp", "name": "chgrp", "category": "permissions",
+      "summary": "Change only the group of files.",
+      "examples": [
+        { "cmd": "sudo chgrp -R www-data storage", "note": "Give the web server group access" }
+      ]
+    },
+    {
+      "id": "umask", "name": "umask", "category": "permissions",
+      "summary": "Show or set the default permissions for new files.",
+      "examples": [
+        { "cmd": "umask", "note": "Usually `0022`: new files 644, new folders 755" },
+        { "cmd": "umask 002", "note": "Group writable by default (664/775) for shared deploy groups" }
+      ]
+    },
+    {
+      "id": "id", "name": "id", "category": "permissions",
+      "summary": "Show a user's UID, GID and groups.",
+      "aliases": ["groups"],
+      "examples": [
+        { "cmd": "id", "note": "Who am I and which groups am I in" },
+        { "cmd": "id www-data", "note": "Groups of the web server user" },
+        { "cmd": "groups deploy", "note": "Just the group names" }
+      ]
+    },
+    {
+      "id": "whoami", "name": "whoami", "category": "permissions",
+      "summary": "Print the current user name.",
+      "examples": [
+        { "cmd": "whoami", "note": "Check before running deploy steps as the wrong user" },
+        { "cmd": "sudo -u www-data whoami", "note": "Prints `www-data`" }
+      ]
+    },
+    {
+      "id": "useradd", "name": "useradd", "category": "permissions",
+      "summary": "Create a user account (low level). Debian also has the friendlier `adduser`.",
+      "aliases": ["adduser"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo adduser deploy", "note": "Interactive: creates home folder and asks for a password (Debian/Ubuntu)" },
+        { "cmd": "sudo useradd -m -s /bin/bash -G www-data deploy", "note": "Create with home, bash shell and extra group" },
+        { "cmd": "sudo useradd -r -s /usr/sbin/nologin worker", "note": "System user that cannot log in" }
+      ]
+    },
+    {
+      "id": "usermod", "name": "usermod", "category": "permissions",
+      "summary": "Change an existing user: groups, shell, lock state.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo usermod -aG www-data deploy", "note": "Add to a group (log out and in to apply). Forgetting `-a` replaces all groups" },
+        { "cmd": "sudo usermod -aG sudo deploy", "note": "Give sudo rights (Ubuntu). On RHEL the group is `wheel`" },
+        { "cmd": "sudo usermod -L olduser", "note": "Lock the password" }
+      ]
+    },
+    {
+      "id": "userdel", "name": "userdel", "category": "permissions",
+      "summary": "Delete a user account.",
+      "root": true,
+      "danger": "`-r` also deletes the home folder and its files.",
+      "examples": [
+        { "cmd": "sudo userdel -r olddev", "note": "Remove a former developer and their home folder" }
+      ]
+    },
+    {
+      "id": "passwd", "name": "passwd", "category": "permissions",
+      "summary": "Change a password or lock an account.",
+      "examples": [
+        { "cmd": "passwd", "note": "Change your own password" },
+        { "cmd": "sudo passwd deploy", "note": "Set another user's password" },
+        { "cmd": "sudo passwd -l root", "note": "Lock root's password login" }
+      ]
+    },
+    {
+      "id": "sudo", "name": "sudo", "category": "permissions",
+      "summary": "Run a command as root or as another user.",
+      "examples": [
+        { "cmd": "sudo systemctl reload nginx", "note": "Run one command as root" },
+        { "cmd": "sudo -u www-data php artisan cache:clear", "note": "Run artisan as the web user so cache files get the right owner" },
+        { "cmd": "sudo -i", "note": "Root login shell (use sparingly)" },
+        { "cmd": "sudo -l", "note": "List what you are allowed to run" },
+        { "cmd": "sudo !!", "note": "Repeat the last command with sudo" }
+      ]
+    },
+    {
+      "id": "su", "name": "su", "category": "permissions",
+      "summary": "Switch to another user account.",
+      "examples": [
+        { "cmd": "su - deploy", "note": "Become `deploy` with its full login environment" },
+        { "cmd": "sudo su -s /bin/bash www-data", "note": "Shell as a user whose shell is nologin, for debugging" }
+      ]
+    },
+    {
+      "id": "visudo", "name": "visudo", "category": "permissions",
+      "summary": "Safely edit sudo rules; syntax is checked before saving.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo visudo -f /etc/sudoers.d/deploy", "note": "Add a rule in its own file" },
+        { "cmd": "echo 'deploy ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.3-fpm' | sudo EDITOR='tee' visudo -f /etc/sudoers.d/deploy", "note": "Let a deploy script reload PHP-FPM without a password" },
+        { "cmd": "sudo visudo -c", "note": "Check all sudoers files for errors" }
+      ],
+      "tips": ["A broken sudoers file can lock you out of sudo. Always use visudo, never a plain editor."]
+    },
+    {
+      "id": "setfacl", "name": "setfacl", "category": "permissions",
+      "summary": "Grant extra users or groups access with ACLs, without changing the owner.",
+      "aliases": ["getfacl"],
+      "tags": ["acl"],
+      "examples": [
+        { "cmd": "sudo setfacl -R -m u:www-data:rwX -m u:deploy:rwX storage bootstrap/cache", "note": "Both the web server and the deploy user can write" },
+        { "cmd": "sudo setfacl -dR -m u:www-data:rwX -m u:deploy:rwX storage bootstrap/cache", "note": "Default ACL so new files get the same rights" },
+        { "cmd": "getfacl storage", "note": "Show the ACL entries" }
+      ],
+      "tips": ["The Symfony and Laravel docs recommend this pattern when deploy user and web user differ. Install with `sudo apt install acl`."]
+    },
+    {
+      "id": "chattr", "name": "chattr", "category": "permissions",
+      "summary": "Set file attributes such as immutable, which even root cannot change.",
+      "aliases": ["lsattr"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo chattr +i wp-config.php", "note": "Make a file immutable so malware cannot rewrite it" },
+        { "cmd": "sudo chattr -i wp-config.php", "note": "Undo before you edit it yourself" },
+        { "cmd": "lsattr wp-config.php", "note": "Show attributes (an `i` means immutable)" }
+      ],
+      "tips": ["If `rm` or `chmod` says \"Operation not permitted\" as root, check `lsattr`."]
+    },
+    {
+      "id": "ps", "name": "ps", "category": "processes",
+      "summary": "List running processes.",
+      "tags": ["process list"],
+      "examples": [
+        { "cmd": "ps aux | grep '[p]hp-fpm'", "note": "PHP-FPM processes (the brackets stop grep matching itself)" },
+        { "cmd": "ps aux --sort=-%mem | head", "note": "Top memory users" },
+        { "cmd": "ps aux --sort=-%cpu | head", "note": "Top CPU users" },
+        { "cmd": "ps -ef --forest", "note": "Process tree, shows which master started which worker" },
+        { "cmd": "ps -o pid,etime,cmd -C php", "note": "How long each PHP CLI process has been running (stuck queue workers?)" }
+      ]
+    },
+    {
+      "id": "top", "name": "top", "category": "processes",
+      "summary": "Live view of CPU, memory and the busiest processes.",
+      "examples": [
+        { "cmd": "top", "note": "Press `M` to sort by memory, `P` by CPU, `1` for per-core, `q` to quit" },
+        { "cmd": "top -u www-data", "note": "Only the web server user's processes" },
+        { "cmd": "top -b -n 1 | head -20", "note": "One snapshot, good for scripts and support tickets" }
+      ],
+      "tips": ["A high `wa` (I/O wait) value means the disk, not the CPU, is the bottleneck."]
+    },
+    {
+      "id": "htop", "name": "htop", "category": "processes",
+      "summary": "Friendlier interactive process viewer with a tree view and mouse support.",
+      "examples": [
+        { "cmd": "htop", "note": "F5 tree view, F6 sort, F9 kill, F4 filter" },
+        { "cmd": "htop -u deploy", "note": "Filter by user" }
+      ],
+      "tips": ["Install with `sudo apt install htop`."]
+    },
+    {
+      "id": "kill", "name": "kill", "category": "processes",
+      "summary": "Send a signal to a process by PID.",
+      "examples": [
+        { "cmd": "kill 12345", "note": "Ask the process to stop (SIGTERM)" },
+        { "cmd": "kill -9 12345", "note": "Force stop (SIGKILL). Last resort: no cleanup runs" },
+        { "cmd": "kill -USR2 $(cat /run/php/php8.3-fpm.pid)", "note": "Gracefully reload the PHP-FPM master" },
+        { "cmd": "kill -l", "note": "List signal names" }
+      ]
+    },
+    {
+      "id": "pkill", "name": "pkill", "category": "processes",
+      "summary": "Signal processes by name or pattern.",
+      "aliases": ["pgrep"],
+      "examples": [
+        { "cmd": "pgrep -af 'artisan queue:work'", "note": "Find queue workers with their full command line" },
+        { "cmd": "pkill -f 'artisan queue:work'", "note": "Stop them (Supervisor or systemd will restart them)" },
+        { "cmd": "pkill -u olduser", "note": "Stop every process of a user" }
+      ],
+      "danger": "Check the match with `pgrep -af` first: `-f` matches anywhere in the command line."
+    },
+    {
+      "id": "killall", "name": "killall", "category": "processes",
+      "summary": "Signal every process with an exact name.",
+      "examples": [
+        { "cmd": "killall -q php", "note": "Stop every `php` CLI process quietly" }
+      ]
+    },
+    {
+      "id": "jobs", "name": "jobs", "category": "processes",
+      "summary": "Manage background jobs in your shell: `jobs`, `bg`, `fg`, `&`, Ctrl+Z.",
+      "aliases": ["bg", "fg", "disown"],
+      "examples": [
+        { "cmd": "jobs -l", "note": "List jobs started from this shell" },
+        { "cmd": "bg %1", "note": "Resume job 1 in the background after Ctrl+Z" },
+        { "cmd": "fg %1", "note": "Bring it back to the foreground" },
+        { "cmd": "disown -h %1", "note": "Keep it running after you log out" }
+      ]
+    },
+    {
+      "id": "nohup", "name": "nohup", "category": "processes",
+      "summary": "Keep a command running after you disconnect.",
+      "examples": [
+        { "cmd": "nohup php artisan import:products > import.log 2>&1 &", "note": "Long import that survives closing SSH" }
+      ],
+      "tips": ["For anything that must keep running, use systemd or Supervisor instead, or run it inside tmux."]
+    },
+    {
+      "id": "nice", "name": "nice", "category": "processes",
+      "summary": "Start a command with lower (or higher) CPU priority.",
+      "aliases": ["renice", "ionice"],
+      "examples": [
+        { "cmd": "nice -n 19 tar -czf backup.tar.gz public_html", "note": "Backup without slowing the website" },
+        { "cmd": "ionice -c3 nice -n 19 mysqldump example_db > example_db.sql", "note": "Low CPU and idle-only disk priority" },
+        { "cmd": "sudo renice -n 10 -p 12345", "note": "Lower the priority of a running process" }
+      ]
+    },
+    {
+      "id": "lsof", "name": "lsof", "category": "processes",
+      "summary": "List open files, sockets and which process holds them.",
+      "tags": ["port in use", "deleted files"],
+      "examples": [
+        { "cmd": "sudo lsof -i :80", "note": "Which process listens on port 80" },
+        { "cmd": "sudo lsof +L1", "note": "Deleted files still held open (disk full but `du` disagrees)" },
+        { "cmd": "sudo lsof -u www-data | wc -l", "note": "Open files of a user (hitting the open files limit?)" },
+        { "cmd": "lsof storage/logs/laravel.log", "note": "Who is writing this file" }
+      ]
+    },
+    {
+      "id": "fuser", "name": "fuser", "category": "processes",
+      "summary": "Show or kill the processes using a file, folder or port.",
+      "examples": [
+        { "cmd": "sudo fuser -v 3306/tcp", "note": "Who uses the MySQL port" },
+        { "cmd": "sudo fuser -k 8000/tcp", "note": "Kill a stuck `php artisan serve`" },
+        { "cmd": "sudo fuser -vm /mnt/backup", "note": "Why the disk will not unmount" }
+      ]
+    },
+    {
+      "id": "watch", "name": "watch", "category": "processes",
+      "summary": "Run a command every few seconds and show the output full screen.",
+      "examples": [
+        { "cmd": "watch -n 2 'ss -s'", "note": "Socket summary every 2 seconds" },
+        { "cmd": "watch -d 'ls -l storage/logs'", "note": "Highlight what changed" },
+        { "cmd": "watch -n 5 'redis-cli llen queues:default'", "note": "Watch a Laravel Redis queue drain" }
+      ]
+    },
+    {
+      "id": "timeout", "name": "timeout", "category": "processes",
+      "summary": "Run a command with a time limit.",
+      "examples": [
+        { "cmd": "timeout 30 php artisan schedule:run", "note": "Kill it if it runs longer than 30 seconds" },
+        { "cmd": "timeout -k 10 5m ./backup.sh", "note": "Send SIGTERM after 5 minutes, SIGKILL 10 seconds later" }
+      ]
+    },
+    {
+      "id": "tmux", "name": "tmux", "category": "processes",
+      "summary": "Terminal multiplexer: sessions that survive a dropped SSH connection.",
+      "examples": [
+        { "cmd": "tmux new -s deploy", "note": "Start a named session" },
+        { "cmd": "tmux attach -t deploy", "note": "Reconnect to it later" },
+        { "cmd": "tmux ls", "note": "List sessions" }
+      ],
+      "tips": ["Ctrl+B then D detaches. Ctrl+B then % or \" splits the window."]
+    },
+    {
+      "id": "screen", "name": "screen", "category": "processes",
+      "summary": "Older terminal multiplexer, often preinstalled on servers.",
+      "examples": [
+        { "cmd": "screen -S migration", "note": "Start a named session" },
+        { "cmd": "screen -r migration", "note": "Reattach" },
+        { "cmd": "screen -ls", "note": "List sessions" }
+      ],
+      "tips": ["Ctrl+A then D detaches."]
+    },
+    {
+      "id": "uptime", "name": "uptime", "category": "processes",
+      "summary": "Time since boot and the 1, 5 and 15 minute load averages.",
+      "examples": [
+        { "cmd": "uptime", "note": "Load above the number of CPU cores means work is queuing" },
+        { "cmd": "uptime -s", "note": "When the server last booted" }
+      ]
+    },
+    {
+      "id": "free", "name": "free", "category": "processes",
+      "summary": "Show RAM and swap usage.",
+      "tags": ["memory", "ram"],
+      "examples": [
+        { "cmd": "free -h", "note": "Human readable. Look at the `available` column, not `free`" },
+        { "cmd": "free -m -s 5", "note": "Refresh every 5 seconds in MB" }
+      ]
+    },
+    {
+      "id": "vmstat", "name": "vmstat", "category": "processes",
+      "summary": "Report memory, swap, I/O and CPU activity over time.",
+      "examples": [
+        { "cmd": "vmstat 1 5", "note": "Five one-second samples. Non-zero `si`/`so` means the server is swapping" }
+      ]
     }
   ]
 }
