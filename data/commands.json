@@ -14,7 +14,7 @@
     { "id": "services", "name": "systemd and services", "blurb": "Start, stop, reload and debug nginx, PHP-FPM, MySQL, Redis and queue workers." },
     { "id": "webserver", "name": "nginx, Apache and PHP", "blurb": "Test configs, reload without downtime, switch PHP versions and manage TLS certificates." },
     { "id": "networking", "name": "Networking and DNS", "blurb": "Ports, DNS records, HTTP checks and firewalls." },
-    { "id": "ssh", "name": "SSH and file transfer", "blurb": "Keys, tunnels and copying files between your laptop and the server." },
+    { "id": "ssh", "name": "SSH, Git and file transfer", "blurb": "Keys, tunnels, deploys and copying files between your laptop and the server." },
     { "id": "logs", "name": "Logs and auditing", "blurb": "Kernel messages, rotated logs, logins and who is on the box." },
     { "id": "cron", "name": "Cron and scheduling", "blurb": "Run the Laravel scheduler, backups and one-off jobs on time, without overlaps." },
     { "id": "disk", "name": "Disk and storage", "blurb": "Find what filled the disk, check mounts and add swap." },
@@ -1040,6 +1040,416 @@
         { "cmd": "sudo cagefsctl --remount-all", "note": "Remount all cages after config changes" }
       ],
       "tips": ["Only on CloudLinux. If a user's SSH cannot see a tool root installed, this is usually why."]
+    },
+    {
+      "id": "ip", "name": "ip", "category": "networking",
+      "summary": "Show IP addresses, interfaces and routes (replaces `ifconfig`).",
+      "aliases": ["ifconfig"],
+      "examples": [
+        { "cmd": "ip -br a", "note": "Brief list of interfaces and their addresses" },
+        { "cmd": "ip -4 addr show eth0", "note": "IPv4 address of one interface" },
+        { "cmd": "ip route", "note": "Routing table and default gateway" }
+      ]
+    },
+    {
+      "id": "ss", "name": "ss", "category": "networking",
+      "summary": "List sockets: which ports are open and who is connected (replaces `netstat`).",
+      "tags": ["open ports", "listening", "connections"],
+      "examples": [
+        { "cmd": "sudo ss -tulpn", "note": "Listening TCP and UDP ports with the owning process" },
+        { "cmd": "sudo ss -tlpn 'sport = :3306'", "note": "Is MySQL listening, and on which address (127.0.0.1 or 0.0.0.0)" },
+        { "cmd": "ss -s", "note": "Socket totals" },
+        { "cmd": "ss -tn state established '( sport = :443 )' | wc -l", "note": "Rough count of current HTTPS connections" }
+      ]
+    },
+    {
+      "id": "netstat", "name": "netstat", "category": "networking",
+      "summary": "Older socket tool from net-tools, still common in tutorials.",
+      "examples": [
+        { "cmd": "sudo netstat -tulpn", "note": "Listening ports with process names" },
+        { "cmd": "netstat -an | grep ':80 ' | wc -l", "note": "Connections on port 80" }
+      ],
+      "tips": ["Not installed on new servers; `ss` takes the same main flags."]
+    },
+    {
+      "id": "ping", "name": "ping", "category": "networking",
+      "summary": "Check that a host is reachable and measure round-trip time.",
+      "examples": [
+        { "cmd": "ping -c 4 example.com", "note": "Four packets, then stop" },
+        { "cmd": "ping -4 -c 3 db.internal", "note": "Force IPv4" }
+      ],
+      "tips": ["Many hosts and firewalls block ping. No reply does not mean the web server is down; test with `curl`."]
+    },
+    {
+      "id": "traceroute", "name": "traceroute", "category": "networking",
+      "summary": "Show each network hop to a host.",
+      "aliases": ["mtr"],
+      "examples": [
+        { "cmd": "traceroute example.com", "note": "Where along the route packets slow down or stop" },
+        { "cmd": "mtr -rwc 50 example.com", "note": "Continuous traceroute summarised as a report with packet loss per hop" }
+      ]
+    },
+    {
+      "id": "dig", "name": "dig", "category": "networking",
+      "summary": "Query DNS records: the tool for \"why is my domain not pointing to the server\".",
+      "tags": ["dns", "mx", "a record", "txt", "propagation"],
+      "examples": [
+        { "cmd": "dig +short example.com A", "note": "IPv4 address the domain points to" },
+        { "cmd": "dig +short example.com MX", "note": "Mail servers" },
+        { "cmd": "dig +short example.com TXT", "note": "SPF, DKIM and verification records" },
+        { "cmd": "dig @1.1.1.1 example.com", "note": "Ask a specific resolver (compare with `@8.8.8.8` during propagation)" },
+        { "cmd": "dig +short NS example.com", "note": "Which nameservers are authoritative" },
+        { "cmd": "dig +trace example.com", "note": "Follow the delegation from the root servers down" },
+        { "cmd": "dig +short -x 203.0.113.10", "note": "Reverse DNS (PTR), important for mail servers" }
+      ],
+      "tips": ["Install with `sudo apt install dnsutils` (Debian) or `bind-utils` (RHEL)."]
+    },
+    {
+      "id": "nslookup", "name": "nslookup", "category": "networking",
+      "summary": "Simple DNS lookup that also exists on Windows.",
+      "aliases": ["host"],
+      "examples": [
+        { "cmd": "nslookup example.com 8.8.8.8", "note": "Look up through Google's resolver" },
+        { "cmd": "host -t mx example.com", "note": "`host` gives short, readable answers" }
+      ]
+    },
+    {
+      "id": "curl", "name": "curl", "category": "networking",
+      "summary": "Make HTTP requests: headers, redirects, APIs, timings and testing before DNS changes.",
+      "tags": ["http", "headers", "api", "redirect", "response time"],
+      "examples": [
+        { "cmd": "curl -I https://example.com", "note": "Response headers only (status, cache, redirects)" },
+        { "cmd": "curl -sSL -o /dev/null -w '%{http_code} %{time_total}s %{url_effective}\\n' http://example.com", "note": "Final status, total time and URL after redirects" },
+        { "cmd": "curl --resolve example.com:443:203.0.113.10 https://example.com/", "note": "Test the new server before changing DNS" },
+        { "cmd": "curl -H 'Host: example.com' http://127.0.0.1/", "note": "Hit a specific virtual host on the server itself" },
+        { "cmd": "curl -X POST https://api.example.com/orders -H 'Content-Type: application/json' -H 'Authorization: Bearer TOKEN' -d '{\"sku\":\"A1\",\"qty\":2}'", "note": "POST JSON to an API" },
+        { "cmd": "curl -v https://example.com 2>&1 | grep -E '^[<>*]'", "note": "TLS handshake and headers in both directions" },
+        { "cmd": "curl -sI -H 'Accept-Encoding: gzip, br' https://example.com | grep -i content-encoding", "note": "Is compression on" }
+      ]
+    },
+    {
+      "id": "wget", "name": "wget", "category": "networking",
+      "summary": "Download files, resume broken downloads and mirror sites.",
+      "examples": [
+        { "cmd": "wget https://wordpress.org/latest.tar.gz", "note": "Download a file to the current folder" },
+        { "cmd": "wget -c https://example.com/backups/site.tar.gz", "note": "Resume a partial download" },
+        { "cmd": "wget -qO- https://example.com/health", "note": "Print the body to stdout" },
+        { "cmd": "wget --spider -r -l 2 -o links.log https://example.com", "note": "Crawl two levels without saving, to find broken links in the log" }
+      ]
+    },
+    {
+      "id": "nc", "name": "nc", "category": "networking",
+      "summary": "Netcat: test whether a TCP port is reachable.",
+      "aliases": ["netcat"],
+      "examples": [
+        { "cmd": "nc -zv db.example.com 3306", "note": "Can this server reach the database port" },
+        { "cmd": "nc -zv smtp.example.com 587", "note": "Is outbound SMTP blocked by the host" },
+        { "cmd": "nc -zv -w 3 203.0.113.10 22", "note": "With a 3 second timeout" }
+      ]
+    },
+    {
+      "id": "ufw", "name": "ufw", "category": "networking",
+      "summary": "Uncomplicated Firewall on Ubuntu.",
+      "tags": ["firewall", "port", "allow"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable", "note": "Allow SSH, HTTP and HTTPS, then switch on" },
+        { "cmd": "sudo ufw status numbered", "note": "Rules with numbers" },
+        { "cmd": "sudo ufw allow from 203.0.113.5 to any port 3306 proto tcp", "note": "MySQL only from one IP" },
+        { "cmd": "sudo ufw delete 3", "note": "Delete rule number 3" },
+        { "cmd": "sudo ufw deny from 198.51.100.0/24", "note": "Block a range" }
+      ],
+      "danger": "Allow SSH before `ufw enable`, or you lock yourself out."
+    },
+    {
+      "id": "firewall-cmd", "name": "firewall-cmd", "category": "networking",
+      "summary": "firewalld, the default firewall on AlmaLinux, Rocky and other RHEL-family systems.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo firewall-cmd --list-all", "note": "Active zone, services and ports" },
+        { "cmd": "sudo firewall-cmd --permanent --add-service=http --add-service=https && sudo firewall-cmd --reload", "note": "Open web ports permanently" },
+        { "cmd": "sudo firewall-cmd --permanent --add-port=8080/tcp && sudo firewall-cmd --reload", "note": "Open a custom port" }
+      ]
+    },
+    {
+      "id": "iptables", "name": "iptables", "category": "networking",
+      "summary": "Low level packet filter rules.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo iptables -L -n -v --line-numbers", "note": "Current rules with counters" },
+        { "cmd": "sudo iptables -I INPUT -s 198.51.100.23 -j DROP", "note": "Block one abusive IP right now (not persistent)" }
+      ],
+      "tips": ["Prefer `ufw` or `firewalld` for permanent rules; they write iptables or nftables rules for you."]
+    },
+    {
+      "id": "fail2ban-client", "name": "fail2ban-client", "category": "networking",
+      "summary": "Check and manage IP bans from Fail2ban.",
+      "tags": ["brute force", "ban", "unban"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo fail2ban-client status", "note": "Active jails" },
+        { "cmd": "sudo fail2ban-client status sshd", "note": "Banned IPs in the SSH jail" },
+        { "cmd": "sudo fail2ban-client set sshd unbanip 203.0.113.5", "note": "Unban yourself (or a client)" }
+      ]
+    },
+    {
+      "id": "tcpdump", "name": "tcpdump", "category": "networking",
+      "summary": "Capture network packets to debug what really goes over the wire.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo tcpdump -i any -nn port 3306 -c 20", "note": "Are app servers reaching MySQL" },
+        { "cmd": "sudo tcpdump -i any -nn -A 'tcp port 80 and host 203.0.113.5'", "note": "Plain HTTP traffic from one client, printed as text" }
+      ]
+    },
+    {
+      "id": "whois", "name": "whois", "category": "networking",
+      "summary": "Look up domain registration or IP ownership.",
+      "examples": [
+        { "cmd": "whois example.com | grep -iE 'registrar|expir|name server'", "note": "Registrar, expiry date and nameservers" },
+        { "cmd": "whois 203.0.113.10 | grep -iE 'orgname|netname|country'", "note": "Who owns an IP hitting your site" }
+      ]
+    },
+    {
+      "id": "hostname", "name": "hostname", "category": "networking",
+      "summary": "Show the hostname or the server's IP addresses.",
+      "examples": [
+        { "cmd": "hostname -I", "note": "All IP addresses of this server" },
+        { "cmd": "hostname -f", "note": "Fully qualified host name" }
+      ]
+    },
+    {
+      "id": "nmap", "name": "nmap", "category": "networking",
+      "summary": "Scan which ports are open on a host, as the outside world sees them.",
+      "examples": [
+        { "cmd": "nmap -Pn -p 22,80,443,3306,6379 203.0.113.10", "note": "Check that only the ports you expect are reachable" },
+        { "cmd": "nmap -sV -p 443 example.com", "note": "Detect the service and version on a port" }
+      ],
+      "danger": "Only scan servers you own or are allowed to test."
+    },
+    {
+      "id": "ssh", "name": "ssh", "category": "ssh",
+      "summary": "Log in to a remote server, run remote commands and open tunnels.",
+      "tags": ["login", "tunnel", "port forward"],
+      "examples": [
+        { "cmd": "ssh deploy@203.0.113.10", "note": "Log in" },
+        { "cmd": "ssh -p 2222 -i ~/.ssh/client_ed25519 example@server.example.com", "note": "Custom port and key (common on cPanel hosts)" },
+        { "cmd": "ssh -N -L 3307:127.0.0.1:3306 deploy@203.0.113.10", "note": "Tunnel: connect your local DB client to `127.0.0.1:3307` to reach the server's MySQL safely" },
+        { "cmd": "ssh deploy@203.0.113.10 'cd /var/www/example.com && git pull && php artisan migrate --force'", "note": "Run commands remotely" },
+        { "cmd": "ssh -J deploy@bastion.example.com deploy@10.0.0.12", "note": "Jump through a bastion host" },
+        { "cmd": "ssh -vvv deploy@203.0.113.10", "note": "Debug \"Permission denied (publickey)\"" }
+      ],
+      "tips": ["Save hosts in `~/.ssh/config` (`Host`, `HostName`, `User`, `Port`, `IdentityFile`) and connect with `ssh myserver`."]
+    },
+    {
+      "id": "ssh-keygen", "name": "ssh-keygen", "category": "ssh",
+      "summary": "Create and manage SSH keys and known hosts.",
+      "tags": ["ssh key", "deploy key"],
+      "examples": [
+        { "cmd": "ssh-keygen -t ed25519 -C 'deploy@example.com'", "note": "New key pair (ed25519 is short and strong)" },
+        { "cmd": "ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N ''", "note": "Passphrase-less deploy key for a server to pull from GitHub" },
+        { "cmd": "ssh-keygen -lf ~/.ssh/id_ed25519.pub", "note": "Show a key's fingerprint" },
+        { "cmd": "ssh-keygen -R 203.0.113.10", "note": "Remove an old host key after a server rebuild (\"REMOTE HOST IDENTIFICATION HAS CHANGED\")" }
+      ]
+    },
+    {
+      "id": "ssh-copy-id", "name": "ssh-copy-id", "category": "ssh",
+      "summary": "Install your public key on a server for password-less login.",
+      "examples": [
+        { "cmd": "ssh-copy-id -i ~/.ssh/id_ed25519.pub deploy@203.0.113.10", "note": "Appends the key to `~/.ssh/authorized_keys` with the right permissions" }
+      ],
+      "tips": ["`~/.ssh` must be 700 and `authorized_keys` 600, or sshd ignores the key."]
+    },
+    {
+      "id": "ssh-agent", "name": "ssh-agent", "category": "ssh",
+      "summary": "Hold unlocked keys in memory so you type the passphrase once.",
+      "aliases": ["ssh-add"],
+      "examples": [
+        { "cmd": "eval \"$(ssh-agent -s)\" && ssh-add ~/.ssh/id_ed25519", "note": "Start the agent and add a key" },
+        { "cmd": "ssh-add -l", "note": "Keys the agent holds" },
+        { "cmd": "ssh -A deploy@203.0.113.10", "note": "Forward the agent so `git pull` on the server uses your laptop key (trusted servers only)" }
+      ]
+    },
+    {
+      "id": "sshd", "name": "sshd", "category": "ssh",
+      "summary": "The SSH server. Test its config before restarting so you do not lock yourself out.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo sshd -t", "note": "Test `/etc/ssh/sshd_config` (no output means OK)" },
+        { "cmd": "sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin|port'", "note": "Effective settings" },
+        { "cmd": "sudo sshd -t && sudo systemctl reload ssh", "note": "Apply changes (`sshd` service on RHEL)" }
+      ],
+      "tips": ["Keep your current session open and test a new login in a second terminal before closing it."]
+    },
+    {
+      "id": "scp", "name": "scp", "category": "ssh",
+      "summary": "Copy files over SSH.",
+      "examples": [
+        { "cmd": "scp backup.sql.gz deploy@203.0.113.10:/tmp/", "note": "Upload a file" },
+        { "cmd": "scp deploy@203.0.113.10:/var/backups/db.sql.gz .", "note": "Download a file" },
+        { "cmd": "scp -P 2222 -r theme/ example@server.example.com:public_html/wp-content/themes/", "note": "Upload a folder to a custom port (`-P` is uppercase)" }
+      ],
+      "tips": ["For folders and repeat syncs `rsync` is faster and can resume."]
+    },
+    {
+      "id": "rsync", "name": "rsync", "category": "ssh",
+      "summary": "Sync files and folders, locally or over SSH, copying only what changed.",
+      "tags": ["deploy", "backup", "sync", "migrate"],
+      "examples": [
+        { "cmd": "rsync -avz --dry-run ./dist/ deploy@203.0.113.10:/var/www/example.com/public/", "note": "Preview a deploy. The trailing slash on `./dist/` means its contents" },
+        { "cmd": "rsync -avz --delete --exclude='.env' --exclude='storage/' ./ deploy@203.0.113.10:/var/www/example.com/", "note": "Mirror, removing deleted files, but never touching `.env` or `storage`" },
+        { "cmd": "rsync -avzP -e 'ssh -p 2222' example@old.example.com:public_html/ ~/public_html/", "note": "Migrate a site from another host with progress" },
+        { "cmd": "rsync -a --info=progress2 /var/www/ /mnt/backup/www/", "note": "Local backup with overall progress" }
+      ],
+      "danger": "`--delete` removes files on the target that are not in the source. Run with `--dry-run` first."
+    },
+    {
+      "id": "sftp", "name": "sftp", "category": "ssh",
+      "summary": "Interactive file transfer over SSH, like FTP but encrypted.",
+      "examples": [
+        { "cmd": "sftp -P 2222 example@server.example.com", "note": "Then `put file`, `get file`, `ls`, `cd`, `bye`" },
+        { "cmd": "sftp deploy@203.0.113.10:/var/log/nginx/error.log", "note": "Download one file directly" }
+      ]
+    },
+    {
+      "id": "git", "name": "git", "category": "ssh",
+      "summary": "The Git commands you need on a server: pull, check state, roll back.",
+      "tags": ["deploy", "pull", "rollback"],
+      "examples": [
+        { "cmd": "git status --short && git log -1 --oneline", "note": "Uncommitted server edits and the deployed commit" },
+        { "cmd": "git fetch origin && git reset --hard origin/main", "note": "Force the server to match the remote branch" },
+        { "cmd": "git checkout abc1234 -- config/app.php", "note": "Restore one file from a commit" },
+        { "cmd": "git config --global --add safe.directory /var/www/example.com", "note": "Fix \"detected dubious ownership\" when the repo has another owner" },
+        { "cmd": "GIT_SSH_COMMAND='ssh -i ~/.ssh/github_deploy' git pull", "note": "Pull with a specific deploy key" }
+      ],
+      "danger": "`git reset --hard` deletes uncommitted changes on the server, including hotfixes someone made in place."
+    },
+    {
+      "id": "dmesg", "name": "dmesg", "category": "logs",
+      "summary": "Kernel messages: OOM kills, disk errors, network drivers.",
+      "tags": ["oom", "out of memory", "killed"],
+      "examples": [
+        { "cmd": "sudo dmesg -T | tail -30", "note": "Recent kernel messages with readable times" },
+        { "cmd": "sudo dmesg -T | grep -iE 'killed process|out of memory'", "note": "Did the OOM killer stop MySQL or PHP-FPM" },
+        { "cmd": "sudo dmesg -T -l err,crit", "note": "Errors and critical messages only" }
+      ]
+    },
+    {
+      "id": "logrotate", "name": "logrotate", "category": "logs",
+      "summary": "Rotate, compress and delete old logs. Configs live in `/etc/logrotate.d/`.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo logrotate -d /etc/logrotate.d/nginx", "note": "Dry run with debug output" },
+        { "cmd": "sudo logrotate -f /etc/logrotate.d/laravel", "note": "Force a rotation now" }
+      ],
+      "tips": ["For Laravel, either use the `daily` log channel or add a logrotate file with `copytruncate` for `storage/logs/*.log`."]
+    },
+    {
+      "id": "zgrep", "name": "zgrep", "category": "logs",
+      "summary": "Search and read compressed rotated logs without unpacking them.",
+      "aliases": ["zcat", "zless"],
+      "examples": [
+        { "cmd": "zgrep 'POST /wp-login.php' /var/log/nginx/access.log.*.gz | wc -l", "note": "Login attempts in old logs" },
+        { "cmd": "zcat /var/log/nginx/access.log.*.gz | awk '{print $1}' | sort | uniq -c | sort -rn | head", "note": "Top IPs across rotated logs" },
+        { "cmd": "zless /var/log/syslog.2.gz", "note": "Page through a compressed log" }
+      ]
+    },
+    {
+      "id": "last", "name": "last", "category": "logs",
+      "summary": "History of logins and reboots; `lastb` shows failed logins.",
+      "aliases": ["lastb"],
+      "examples": [
+        { "cmd": "last -n 20 -a", "note": "Last 20 logins with the source host" },
+        { "cmd": "last reboot | head", "note": "When the server rebooted" },
+        { "cmd": "sudo lastb | head -20", "note": "Recent failed login attempts" }
+      ]
+    },
+    {
+      "id": "w", "name": "w", "category": "logs",
+      "summary": "Who is logged in right now and what they are running.",
+      "aliases": ["who"],
+      "examples": [
+        { "cmd": "w", "note": "Users, their source IPs, idle time and current command" },
+        { "cmd": "who -b", "note": "Time of the last boot" }
+      ]
+    },
+    {
+      "id": "logger", "name": "logger", "category": "logs",
+      "summary": "Write a message to the system log from a script.",
+      "examples": [
+        { "cmd": "logger -t backup 'Database backup finished'", "note": "Then find it with `journalctl -t backup`" },
+        { "cmd": "logger -p user.err -t deploy 'Migration failed on web1'", "note": "Log with error priority" }
+      ]
+    },
+    {
+      "id": "goaccess", "name": "goaccess", "category": "logs",
+      "summary": "Real-time web log analyser in the terminal or as an HTML report.",
+      "tags": ["analytics", "access log", "report"],
+      "examples": [
+        { "cmd": "goaccess /var/log/nginx/access.log --log-format=COMBINED", "note": "Interactive dashboard in the terminal" },
+        { "cmd": "zcat -f /var/log/nginx/access.log* | goaccess - --log-format=COMBINED -o report.html", "note": "HTML report including rotated logs" }
+      ]
+    },
+    {
+      "id": "crontab", "name": "crontab", "category": "cron",
+      "summary": "Edit and list scheduled cron jobs for a user.",
+      "tags": ["cron job", "schedule", "laravel scheduler"],
+      "examples": [
+        { "cmd": "crontab -e", "note": "Edit your cron jobs" },
+        { "cmd": "crontab -l", "note": "List them" },
+        { "cmd": "sudo crontab -u www-data -l", "note": "Another user's jobs" },
+        { "cmd": "(crontab -l 2>/dev/null; echo '* * * * * cd /var/www/example.com && php artisan schedule:run >> /dev/null 2>&1') | crontab -", "note": "Add the Laravel scheduler line without opening an editor" }
+      ],
+      "tips": [
+        "Format: minute hour day-of-month month day-of-week command. `0 2 * * *` is 02:00 daily, `*/5 * * * *` every five minutes.",
+        "Cron runs with a minimal `PATH`: use full paths such as `/usr/bin/php`, and send output to a log file while debugging."
+      ],
+      "danger": "`crontab -r` deletes all your jobs without asking. It sits right next to `-e` on the keyboard."
+    },
+    {
+      "id": "timers", "name": "systemctl list-timers", "category": "cron",
+      "summary": "systemd timers, the modern alternative to cron with logs and catch-up runs.",
+      "aliases": ["systemctl"],
+      "examples": [
+        { "cmd": "systemctl list-timers --all", "note": "Every timer, when it last ran and when it runs next" },
+        { "cmd": "sudo systemctl enable --now backup.timer", "note": "Activate a timer unit you wrote" }
+      ]
+    },
+    {
+      "id": "at", "name": "at", "category": "cron",
+      "summary": "Run a command once at a later time.",
+      "aliases": ["atq", "atrm"],
+      "examples": [
+        { "cmd": "echo 'php /var/www/example.com/artisan up' | at 06:00", "note": "End maintenance mode at 6 AM" },
+        { "cmd": "atq", "note": "List pending jobs" },
+        { "cmd": "atrm 3", "note": "Remove job 3" }
+      ]
+    },
+    {
+      "id": "flock", "name": "flock", "category": "cron",
+      "summary": "Lock a file so a cron job cannot overlap with itself.",
+      "examples": [
+        { "cmd": "flock -n /tmp/backup.lock /usr/local/bin/backup.sh", "note": "Skip this run if the previous one is still going" },
+        { "cmd": "flock -w 60 /tmp/import.lock php artisan import:feed", "note": "Wait up to 60 seconds for the lock" }
+      ]
+    },
+    {
+      "id": "run-parts", "name": "run-parts", "category": "cron",
+      "summary": "Run every script in a folder, the way `/etc/cron.daily` works.",
+      "examples": [
+        { "cmd": "run-parts --test /etc/cron.daily", "note": "Which scripts would run (names with dots are skipped on Debian)" }
+      ]
+    },
+    {
+      "id": "date", "name": "date", "category": "cron",
+      "summary": "Print or format dates; handy for backup file names and timestamps.",
+      "tags": ["timestamp", "unix time"],
+      "examples": [
+        { "cmd": "date +%F_%H%M", "note": "`2026-01-31_0230`, sortable for file names" },
+        { "cmd": "mysqldump example_db | gzip > \"db-$(date +%F).sql.gz\"", "note": "Dated backup file" },
+        { "cmd": "date -d @1767225600", "note": "Convert a Unix timestamp to a date" },
+        { "cmd": "date +%s", "note": "Current Unix timestamp" },
+        { "cmd": "TZ=Asia/Karachi date", "note": "Time in Pakistan, whatever the server zone" }
+      ]
     }
   ]
 }
