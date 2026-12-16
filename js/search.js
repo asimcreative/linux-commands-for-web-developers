@@ -10,7 +10,7 @@ export function escapeHtml(value) {
 export function normalize(value) {
   return String(value ?? '')
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 }
 
