@@ -1,0 +1,398 @@
+{
+  "title": "Linux Commands for Web Developers",
+  "description": "The Linux commands web developers actually use on VPS and cPanel servers, with real examples for Laravel, WordPress, nginx, Apache and PHP-FPM.",
+  "conventions": [
+    "Examples target Ubuntu/Debian. Where AlmaLinux, Rocky or CloudLinux (the usual cPanel base) differ, the tips say so.",
+    "`example.com`, `/var/www/example.com`, `deploy` and `example` (a cPanel account) are placeholders. Replace them with your own.",
+    "Commands that change system files or services need `sudo`. On shared cPanel hosting you usually cannot use `sudo`, so stick to your home directory."
+  ],
+  "categories": [
+    { "id": "files", "name": "Files and directories", "blurb": "Move around, copy, link, find and inspect files in your web root." },
+    { "id": "text", "name": "Reading and searching text", "blurb": "View, filter and transform text: configs, logs, CSV exports and command output." },
+    { "id": "permissions", "name": "Permissions and users", "blurb": "Owners, modes, ACLs and sudo, the usual cause of 403s and \"permission denied\"." },
+    { "id": "processes", "name": "Processes and resources", "blurb": "See what is running, what is eating CPU or RAM, and stop it safely." },
+    { "id": "services", "name": "systemd and services", "blurb": "Start, stop, reload and debug nginx, PHP-FPM, MySQL, Redis and queue workers." },
+    { "id": "webserver", "name": "nginx, Apache and PHP", "blurb": "Test configs, reload without downtime, switch PHP versions and manage TLS certificates." },
+    { "id": "networking", "name": "Networking and DNS", "blurb": "Ports, DNS records, HTTP checks and firewalls." },
+    { "id": "ssh", "name": "SSH and file transfer", "blurb": "Keys, tunnels and copying files between your laptop and the server." },
+    { "id": "logs", "name": "Logs and auditing", "blurb": "Kernel messages, rotated logs, logins and who is on the box." },
+    { "id": "cron", "name": "Cron and scheduling", "blurb": "Run the Laravel scheduler, backups and one-off jobs on time, without overlaps." },
+    { "id": "disk", "name": "Disk and storage", "blurb": "Find what filled the disk, check mounts and add swap." },
+    { "id": "archives", "name": "Archives and compression", "blurb": "Pack and unpack backups, deploy bundles and log archives." },
+    { "id": "packages", "name": "Packages and updates", "blurb": "Install and update software on Debian/Ubuntu and RHEL-family servers." },
+    { "id": "databases", "name": "Databases and caches", "blurb": "MySQL/MariaDB, PostgreSQL and Redis from the command line, including backups." },
+    { "id": "system", "name": "System info and shell", "blurb": "OS, kernel, CPU, environment variables and shell helpers." },
+    { "id": "cpanel", "name": "cPanel and WHM", "blurb": "Command line tools that exist on cPanel servers: EasyApache PHP, UAPI, WHM API and service restarts." }
+  ],
+  "commands": [
+    {
+      "id": "pwd", "name": "pwd", "category": "files",
+      "summary": "Print the full path of the current directory.",
+      "tags": ["where am i", "current directory"],
+      "examples": [
+        { "cmd": "pwd", "note": "Show where you are, e.g. `/home/example/public_html`" },
+        { "cmd": "pwd -P", "note": "Resolve symlinks, useful when `current` points at a release folder" }
+      ]
+    },
+    {
+      "id": "ls", "name": "ls", "category": "files",
+      "summary": "List directory contents, with sizes, owners and permissions.",
+      "tags": ["list files", "dir", "hidden files"],
+      "examples": [
+        { "cmd": "ls -lah", "note": "Long listing, human sizes, include dotfiles such as `.env` and `.htaccess`" },
+        { "cmd": "ls -lt storage/logs | head", "note": "Newest log files first" },
+        { "cmd": "ls -lS /var/www/example.com/public/uploads | head", "note": "Biggest files first" },
+        { "cmd": "ls -ld storage bootstrap/cache", "note": "Show the directories themselves, not their contents (check owner and mode)" }
+      ],
+      "tips": ["The first column (`drwxr-xr-x`) is type plus owner/group/other permissions; columns 3 and 4 are owner and group."]
+    },
+    {
+      "id": "cd", "name": "cd", "category": "files",
+      "summary": "Change the current directory.",
+      "examples": [
+        { "cmd": "cd /var/www/example.com", "note": "Go to the site root" },
+        { "cmd": "cd ~/public_html", "note": "cPanel account web root" },
+        { "cmd": "cd -", "note": "Jump back to the previous directory" },
+        { "cmd": "cd ..", "note": "Up one level" }
+      ]
+    },
+    {
+      "id": "tree", "name": "tree", "category": "files",
+      "summary": "Show a directory as an indented tree.",
+      "tags": ["structure"],
+      "examples": [
+        { "cmd": "tree -L 2 -I 'vendor|node_modules'", "note": "Two levels deep, skipping dependency folders" },
+        { "cmd": "tree -d -L 3 app", "note": "Directories only" },
+        { "cmd": "tree -h --du storage", "note": "Include human readable sizes and folder totals" }
+      ],
+      "tips": ["Not installed by default: `sudo apt install tree`."]
+    },
+    {
+      "id": "mkdir", "name": "mkdir", "category": "files",
+      "summary": "Create directories.",
+      "examples": [
+        { "cmd": "mkdir -p storage/framework/{cache,sessions,views}", "note": "Create nested folders in one go (brace expansion)" },
+        { "cmd": "mkdir -p /var/www/example.com/releases/$(date +%Y%m%d%H%M%S)", "note": "Timestamped release folder for zero-downtime deploys" },
+        { "cmd": "mkdir -m 750 ~/backups", "note": "Create with a specific mode" }
+      ]
+    },
+    {
+      "id": "touch", "name": "touch", "category": "files",
+      "summary": "Create an empty file or update a file's timestamps.",
+      "examples": [
+        { "cmd": "touch storage/logs/laravel.log", "note": "Create the log file before fixing its owner" },
+        { "cmd": "touch -d '2 days ago' test.txt", "note": "Set a past modification time (handy for testing cleanup scripts)" }
+      ]
+    },
+    {
+      "id": "cp", "name": "cp", "category": "files",
+      "summary": "Copy files and directories.",
+      "tags": ["copy", "backup"],
+      "examples": [
+        { "cmd": "cp .env.example .env", "note": "Start a new environment file" },
+        { "cmd": "cp -a public_html public_html.bak", "note": "Copy a folder recursively, keeping owners, modes and timestamps" },
+        { "cmd": "cp /etc/nginx/sites-available/example.com{,.bak}", "note": "Quick backup of a config before editing it" },
+        { "cmd": "cp -n uploads/* /var/www/shared/uploads/", "note": "Never overwrite existing files" }
+      ]
+    },
+    {
+      "id": "mv", "name": "mv", "category": "files",
+      "summary": "Move or rename files and directories.",
+      "tags": ["rename"],
+      "examples": [
+        { "cmd": "mv old-name.php new-name.php", "note": "Rename a file" },
+        { "cmd": "mv -i *.zip ~/archives/", "note": "Ask before overwriting" },
+        { "cmd": "mv public_html public_html.old && mv build public_html", "note": "Swap a new build into place" }
+      ]
+    },
+    {
+      "id": "rm", "name": "rm", "category": "files",
+      "summary": "Delete files and directories. There is no recycle bin.",
+      "tags": ["delete", "remove"],
+      "danger": "Deleted files are gone. Run the same path with `ls` first, and never run `rm -rf` with a variable that might be empty.",
+      "examples": [
+        { "cmd": "rm storage/logs/laravel-2026-01-*.log", "note": "Delete matching files" },
+        { "cmd": "rm -rf node_modules", "note": "Delete a folder and everything in it" },
+        { "cmd": "rm -ri old-theme/", "note": "Ask before each deletion" },
+        { "cmd": "rm -- -strange-name.txt", "note": "Delete a file whose name starts with a dash" }
+      ],
+      "tips": ["In scripts use `rm -rf \"${DIR:?}/cache\"`: `${DIR:?}` aborts if the variable is empty instead of deleting `/cache`."]
+    },
+    {
+      "id": "rmdir", "name": "rmdir", "category": "files",
+      "summary": "Remove empty directories only, which makes it a safe cleanup tool.",
+      "examples": [
+        { "cmd": "rmdir old-folder", "note": "Fails if the folder still has files" },
+        { "cmd": "find uploads -type d -empty -delete", "note": "Related: remove every empty folder under `uploads`" }
+      ]
+    },
+    {
+      "id": "ln", "name": "ln", "category": "files",
+      "summary": "Create hard or symbolic links.",
+      "tags": ["symlink", "shortcut"],
+      "examples": [
+        { "cmd": "ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/", "note": "Enable an nginx site" },
+        { "cmd": "ln -sfn /var/www/example.com/releases/20260101120000 /var/www/example.com/current", "note": "Atomically point `current` at a new release" },
+        { "cmd": "ln -s ../storage/app/public public/storage", "note": "What `php artisan storage:link` does, when artisan cannot" }
+      ],
+      "tips": ["`-n` treats an existing symlink to a directory as a file, so `-sfn` replaces the link instead of creating a link inside it."]
+    },
+    {
+      "id": "find", "name": "find", "category": "files",
+      "summary": "Search for files by name, type, size, age or permissions, and act on them.",
+      "tags": ["search files", "locate", "cleanup"],
+      "examples": [
+        { "cmd": "find . -name '*.php' -mtime -1", "note": "PHP files changed in the last 24 hours (great for spotting injected files)" },
+        { "cmd": "find /var/www/example.com -type f -size +100M", "note": "Files bigger than 100 MB" },
+        { "cmd": "find storage/logs -name '*.log' -mtime +14 -delete", "note": "Delete logs older than 14 days" },
+        { "cmd": "find . -type d -exec chmod 755 {} + && find . -type f -exec chmod 644 {} +", "note": "Standard folder 755 / file 644 permissions" },
+        { "cmd": "find wp-content/uploads -name '*.php'", "note": "PHP files in uploads are almost always malware" },
+        { "cmd": "find . -type f -perm -o+w", "note": "World writable files" },
+        { "cmd": "find . -user root -path './storage/*'", "note": "Files owned by root that PHP will not be able to write" }
+      ],
+      "tips": ["Test with `-print` first, then add `-delete` as the last expression."]
+    },
+    {
+      "id": "locate", "name": "locate", "category": "files",
+      "summary": "Find files by name instantly from a prebuilt index.",
+      "examples": [
+        { "cmd": "locate php.ini", "note": "Every php.ini on the server" },
+        { "cmd": "sudo updatedb", "note": "Refresh the index (runs daily from cron)" }
+      ],
+      "aliases": ["updatedb"],
+      "tips": ["Install with `sudo apt install plocate`. Results can be up to a day old; use `find` for fresh files."]
+    },
+    {
+      "id": "stat", "name": "stat", "category": "files",
+      "summary": "Show detailed file metadata: size, mode, owner and timestamps.",
+      "examples": [
+        { "cmd": "stat .env", "note": "Full details, including last change time" },
+        { "cmd": "stat -c '%a %U:%G %n' storage/*","note": "Octal mode, owner and name for each item" }
+      ]
+    },
+    {
+      "id": "file", "name": "file", "category": "files",
+      "summary": "Detect a file's real type from its content, not its extension.",
+      "examples": [
+        { "cmd": "file uploads/avatar.jpg", "note": "Is this really a JPEG, or a PHP script with a .jpg name?" },
+        { "cmd": "file -i export.csv", "note": "Show MIME type and charset (spot UTF-16 or Windows-1252 exports)" }
+      ]
+    },
+    {
+      "id": "realpath", "name": "realpath", "category": "files",
+      "summary": "Print the absolute path of a file with symlinks resolved.",
+      "examples": [
+        { "cmd": "realpath current", "note": "Which release is live?" },
+        { "cmd": "realpath ../shared/.env", "note": "Turn a relative path into an absolute one" }
+      ]
+    },
+    {
+      "id": "basename", "name": "basename", "category": "files",
+      "summary": "Strip the directory (and optionally a suffix) from a path.",
+      "aliases": ["dirname"],
+      "examples": [
+        { "cmd": "basename /var/backups/site-2026-01-01.sql.gz .sql.gz", "note": "Prints `site-2026-01-01`" },
+        { "cmd": "dirname /var/www/example.com/public/index.php", "note": "Prints `/var/www/example.com/public`" },
+        { "cmd": "cd \"$(dirname \"$0\")\"", "note": "In a script: move to the script's own folder" }
+      ]
+    },
+    {
+      "id": "mktemp", "name": "mktemp", "category": "files",
+      "summary": "Create a unique temporary file or directory, safely.",
+      "examples": [
+        { "cmd": "tmp=$(mktemp -d) && echo \"$tmp\"", "note": "Temporary working directory for a script" },
+        { "cmd": "trap 'rm -rf \"$tmp\"' EXIT", "note": "Clean it up automatically when the script exits" }
+      ]
+    },
+    {
+      "id": "truncate", "name": "truncate", "category": "files",
+      "summary": "Shrink or extend a file to a given size.",
+      "examples": [
+        { "cmd": "truncate -s 0 storage/logs/laravel.log", "note": "Empty a huge log in place without breaking the process writing to it" },
+        { "cmd": ": > /var/log/nginx/example.com.error.log", "note": "Shell-only alternative to empty a file" }
+      ],
+      "tips": ["Deleting an open log does not free space until the writer restarts; truncating does."]
+    },
+    {
+      "id": "cat", "name": "cat", "category": "text",
+      "summary": "Print files, or join several files together.",
+      "examples": [
+        { "cmd": "cat .env", "note": "Print a small file" },
+        { "cmd": "cat -A config.php | head", "note": "Show hidden characters such as Windows line endings (`^M`) or tabs" },
+        { "cmd": "cat part1.sql part2.sql > full.sql", "note": "Join files" }
+      ]
+    },
+    {
+      "id": "less", "name": "less", "category": "text",
+      "summary": "Page through large files without loading them all.",
+      "tags": ["pager", "view log"],
+      "examples": [
+        { "cmd": "less +G /var/log/nginx/error.log", "note": "Open at the end of the file" },
+        { "cmd": "less +F storage/logs/laravel.log", "note": "Follow like `tail -f`; press Ctrl+C to stop and scroll" },
+        { "cmd": "less -S access.log", "note": "Do not wrap long lines" }
+      ],
+      "tips": ["Inside less: `/text` searches forward, `n` next match, `G` end, `g` start, `q` quit."]
+    },
+    {
+      "id": "head", "name": "head", "category": "text",
+      "summary": "Show the first lines of a file or of command output.",
+      "examples": [
+        { "cmd": "head -n 20 database.sql", "note": "First 20 lines of a dump (check the header and charset)" },
+        { "cmd": "head -c 200 response.json", "note": "First 200 bytes" }
+      ]
+    },
+    {
+      "id": "tail", "name": "tail", "category": "text",
+      "summary": "Show the last lines of a file, or follow it live.",
+      "tags": ["logs", "follow"],
+      "examples": [
+        { "cmd": "tail -f storage/logs/laravel.log", "note": "Watch the Laravel log while you reproduce a bug" },
+        { "cmd": "tail -n 100 /var/log/nginx/error.log", "note": "Last 100 lines" },
+        { "cmd": "tail -F /var/log/nginx/access.log", "note": "Keep following even after logrotate replaces the file" },
+        { "cmd": "tail -f /var/log/nginx/access.log | grep --line-buffered ' 500 '", "note": "Only live requests that returned 500" }
+      ]
+    },
+    {
+      "id": "wc", "name": "wc", "category": "text",
+      "summary": "Count lines, words and bytes.",
+      "examples": [
+        { "cmd": "wc -l /var/log/nginx/access.log", "note": "Number of requests in the log" },
+        { "cmd": "find app -name '*.php' | xargs wc -l | tail -1", "note": "Total lines of PHP in `app`" }
+      ]
+    },
+    {
+      "id": "grep", "name": "grep", "category": "text",
+      "summary": "Search text for lines that match a pattern.",
+      "tags": ["search", "filter", "logs", "regex"],
+      "examples": [
+        { "cmd": "grep -rn 'DB_HOST' --include='*.php' .", "note": "Recursive search with line numbers, PHP files only" },
+        { "cmd": "grep -i 'error' storage/logs/laravel.log | tail", "note": "Case insensitive, last matches" },
+        { "cmd": "grep -c ' 404 ' /var/log/nginx/access.log", "note": "Count 404 responses" },
+        { "cmd": "grep -v '^#' /etc/php/8.3/fpm/pool.d/www.conf | grep -v '^;' | grep -v '^$'", "note": "Show a config file without comments and blank lines" },
+        { "cmd": "grep -E 'wp-login|xmlrpc' /var/log/nginx/access.log", "note": "Extended regex: WordPress brute force attempts" },
+        { "cmd": "grep -A 5 -B 2 'Stack trace' storage/logs/laravel.log", "note": "Show context lines around matches" },
+        { "cmd": "grep -rlE 'eval\\(base64_decode|gzinflate\\(' public_html", "note": "List files containing common obfuscated malware patterns" }
+      ]
+    },
+    {
+      "id": "sed", "name": "sed", "category": "text",
+      "summary": "Stream editor: find and replace or print ranges in files.",
+      "tags": ["replace", "edit"],
+      "examples": [
+        { "cmd": "sed -i 's/APP_DEBUG=true/APP_DEBUG=false/' .env", "note": "Edit a file in place" },
+        { "cmd": "sed -i.bak 's#http://example.com#https://example.com#g' dump.sql", "note": "Replace URLs, keeping `dump.sql.bak` (a different delimiter avoids escaping slashes)" },
+        { "cmd": "sed -n '120,160p' storage/logs/laravel.log", "note": "Print lines 120 to 160" },
+        { "cmd": "sed -i 's/\\r$//' deploy.sh", "note": "Strip Windows line endings that break shell scripts" }
+      ],
+      "tips": ["Never run search and replace on serialized PHP data (WordPress options) with sed: string lengths change. Use `wp search-replace`."]
+    },
+    {
+      "id": "awk", "name": "awk", "category": "text",
+      "summary": "Process text column by column, perfect for log analysis.",
+      "tags": ["columns", "logs", "report"],
+      "examples": [
+        { "cmd": "awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head", "note": "Top 10 client IPs" },
+        { "cmd": "awk '$9 >= 500' /var/log/nginx/access.log", "note": "Requests with a 5xx status (combined log format)" },
+        { "cmd": "awk '{print $7}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -20", "note": "Most requested URLs" },
+        { "cmd": "awk -F: '{print $1}' /etc/passwd", "note": "Use `:` as the separator to list users" },
+        { "cmd": "awk '{sum += $10} END {print sum/1024/1024 \" MB\"}' /var/log/nginx/access.log", "note": "Total bytes sent" }
+      ]
+    },
+    {
+      "id": "cut", "name": "cut", "category": "text",
+      "summary": "Cut out columns by delimiter or character position.",
+      "examples": [
+        { "cmd": "cut -d, -f1,3 users.csv", "note": "Columns 1 and 3 of a CSV (no quoted commas)" },
+        { "cmd": "cut -d' ' -f1 /var/log/nginx/access.log | sort -u | wc -l", "note": "Unique visitor IPs" }
+      ]
+    },
+    {
+      "id": "sort", "name": "sort", "category": "text",
+      "summary": "Sort lines alphabetically, numerically or by size.",
+      "examples": [
+        { "cmd": "sort -rn counts.txt", "note": "Numbers, largest first" },
+        { "cmd": "du -sh * | sort -h", "note": "Sort human sizes such as 4K, 20M, 1G" },
+        { "cmd": "sort -t, -k3 -n export.csv", "note": "Sort a CSV by its third column" },
+        { "cmd": "sort -u emails.txt", "note": "Sort and drop duplicates" }
+      ]
+    },
+    {
+      "id": "uniq", "name": "uniq", "category": "text",
+      "summary": "Collapse or count repeated adjacent lines (sort first).",
+      "examples": [
+        { "cmd": "sort ips.txt | uniq -c | sort -rn", "note": "Count how often each line appears" },
+        { "cmd": "sort emails.txt | uniq -d", "note": "Only lines that are duplicated" }
+      ]
+    },
+    {
+      "id": "tr", "name": "tr", "category": "text",
+      "summary": "Translate or delete characters.",
+      "examples": [
+        { "cmd": "tr -d '\\r' < windows.csv > unix.csv", "note": "Remove carriage returns" },
+        { "cmd": "echo 'Hello World' | tr '[:upper:]' '[:lower:]'", "note": "Lowercase text" },
+        { "cmd": "tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32; echo", "note": "Random 32 character password" }
+      ]
+    },
+    {
+      "id": "diff", "name": "diff", "category": "text",
+      "summary": "Compare files or folders line by line.",
+      "examples": [
+        { "cmd": "diff -u nginx.conf.bak nginx.conf", "note": "Unified diff of your config change" },
+        { "cmd": "diff -rq public_html staging_html", "note": "Which files differ between two folders" },
+        { "cmd": "diff <(sort a.txt) <(sort b.txt)", "note": "Compare command output with process substitution" }
+      ]
+    },
+    {
+      "id": "tee", "name": "tee", "category": "text",
+      "summary": "Write output to a file and the screen at the same time.",
+      "examples": [
+        { "cmd": "composer install 2>&1 | tee install.log", "note": "Keep a log of a long command while watching it" },
+        { "cmd": "echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf", "note": "Write a root-owned file (`sudo echo > file` does not work)" },
+        { "cmd": "echo '127.0.0.1 example.test' | sudo tee -a /etc/hosts", "note": "Append instead of overwrite" }
+      ]
+    },
+    {
+      "id": "xargs", "name": "xargs", "category": "text",
+      "summary": "Build and run commands from input lines.",
+      "examples": [
+        { "cmd": "find . -name '*.log' -print0 | xargs -0 rm", "note": "Delete files safely even with spaces in names" },
+        { "cmd": "cat domains.txt | xargs -n1 -P4 curl -s -o /dev/null -w '%{http_code} %{url}\\n'", "note": "Check many URLs, 4 at a time" },
+        { "cmd": "git diff --name-only | xargs php -l", "note": "Lint changed PHP files" }
+      ]
+    },
+    {
+      "id": "column", "name": "column", "category": "text",
+      "summary": "Format text into aligned columns.",
+      "examples": [
+        { "cmd": "column -t -s, export.csv | less -S", "note": "Read a CSV as a table" },
+        { "cmd": "mount | column -t", "note": "Tidy messy output" }
+      ]
+    },
+    {
+      "id": "jq", "name": "jq", "category": "text",
+      "summary": "Query, filter and pretty print JSON.",
+      "tags": ["json", "api"],
+      "examples": [
+        { "cmd": "curl -s https://api.example.com/users | jq '.data[0]'", "note": "First item of an API response" },
+        { "cmd": "jq -r '.require | keys[]' composer.json", "note": "List required Composer packages" },
+        { "cmd": "jq '.version' package.json", "note": "Read a single value" },
+        { "cmd": "jq -c 'select(.level_name == \"ERROR\")' storage/logs/json.log", "note": "Filter JSON log lines" }
+      ],
+      "tips": ["Install with `sudo apt install jq`."]
+    },
+    {
+      "id": "nl", "name": "nl", "category": "text",
+      "summary": "Number lines of a file.",
+      "examples": [
+        { "cmd": "nl -ba config/app.php | sed -n '40,60p'", "note": "Lines 40 to 60 with line numbers, to match an error message" }
+      ]
+    },
+    {
+      "id": "strings", "name": "strings", "category": "text",
+      "summary": "Print readable text inside binary files.",
+      "examples": [
+        { "cmd": "strings suspicious.jpg | grep -i php", "note": "Look for PHP code hidden inside an uploaded image" }
+      ]
+    }
+  ]
+}
