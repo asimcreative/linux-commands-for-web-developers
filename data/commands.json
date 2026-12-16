@@ -497,7 +497,7 @@
       "id": "sudo", "name": "sudo", "category": "permissions",
       "summary": "Run a command as root or as another user.",
       "examples": [
-        { "cmd": "sudo systemctl reload nginx", "note": "Run one command as root" },
+        { "cmd": "sudo -e /etc/nginx/nginx.conf", "note": "Edit a root-owned file with your own editor settings (same as `sudoedit`)" },
         { "cmd": "sudo -u www-data php artisan cache:clear", "note": "Run artisan as the web user so cache files get the right owner" },
         { "cmd": "sudo -i", "note": "Root login shell (use sparingly)" },
         { "cmd": "sudo -l", "note": "List what you are allowed to run" },
