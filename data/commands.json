@@ -1450,6 +1450,410 @@
         { "cmd": "date +%s", "note": "Current Unix timestamp" },
         { "cmd": "TZ=Asia/Karachi date", "note": "Time in Pakistan, whatever the server zone" }
       ]
+    },
+    {
+      "id": "df", "name": "df", "category": "disk",
+      "summary": "Free and used space per filesystem, and free inodes.",
+      "tags": ["disk full", "no space left on device", "inodes"],
+      "examples": [
+        { "cmd": "df -h", "note": "Space per mount in human sizes" },
+        { "cmd": "df -h /var/www", "note": "Only the filesystem holding a path" },
+        { "cmd": "df -i", "note": "Inodes. \"No space left\" with free GBs means too many small files (sessions, cache)" }
+      ]
+    },
+    {
+      "id": "du", "name": "du", "category": "disk",
+      "summary": "How much space folders and files use.",
+      "tags": ["disk usage", "big folders"],
+      "examples": [
+        { "cmd": "du -sh /var/www/example.com", "note": "Total size of a folder" },
+        { "cmd": "du -h --max-depth=1 /var | sort -h", "note": "Which top level folder in `/var` is biggest" },
+        { "cmd": "du -ah storage | sort -rh | head -20", "note": "20 biggest files and folders in `storage`" },
+        { "cmd": "du -sh ~/* ~/.[!.]* 2>/dev/null | sort -h", "note": "cPanel account: include hidden folders such as `.trash` and `.cpanel`" }
+      ]
+    },
+    {
+      "id": "ncdu", "name": "ncdu", "category": "disk",
+      "summary": "Interactive disk usage browser; the fastest way to find what filled the disk.",
+      "examples": [
+        { "cmd": "sudo ncdu -x /", "note": "Scan the root filesystem only, then browse with arrow keys (`d` deletes)" },
+        { "cmd": "ncdu ~/public_html", "note": "Your own account" }
+      ],
+      "tips": ["Install with `sudo apt install ncdu`."]
+    },
+    {
+      "id": "lsblk", "name": "lsblk", "category": "disk",
+      "summary": "List disks and partitions, with sizes and mount points.",
+      "examples": [
+        { "cmd": "lsblk -f", "note": "Filesystems, UUIDs and mount points" },
+        { "cmd": "lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS", "note": "Spot a newly attached volume that is not mounted yet" }
+      ]
+    },
+    {
+      "id": "mount", "name": "mount", "category": "disk",
+      "summary": "Attach a filesystem to a folder; `umount` detaches it.",
+      "aliases": ["umount"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo mount /dev/sdb1 /mnt/backup", "note": "Mount a volume" },
+        { "cmd": "sudo mount -a", "note": "Mount everything in `/etc/fstab`; test fstab edits before rebooting" },
+        { "cmd": "sudo umount /mnt/backup", "note": "Detach it" }
+      ]
+    },
+    {
+      "id": "findmnt", "name": "findmnt", "category": "disk",
+      "summary": "Show mounted filesystems as a tree, or find what a path is mounted on.",
+      "examples": [
+        { "cmd": "findmnt -T /var/www", "note": "Which device and options serve this path" },
+        { "cmd": "findmnt --verify", "note": "Check `/etc/fstab` for mistakes" }
+      ]
+    },
+    {
+      "id": "blkid", "name": "blkid", "category": "disk",
+      "summary": "Print UUIDs and filesystem types of block devices.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo blkid /dev/sdb1", "note": "UUID to put in `/etc/fstab` (device names can change between boots)" }
+      ]
+    },
+    {
+      "id": "fdisk", "name": "fdisk", "category": "disk",
+      "summary": "List or edit partition tables.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo fdisk -l", "note": "All disks and partitions" },
+        { "cmd": "sudo fdisk /dev/sdb", "note": "Partition a new disk interactively (`n` new, `w` write)" }
+      ],
+      "danger": "Writing a partition table on the wrong disk destroys its data. Check the device with `lsblk` first."
+    },
+    {
+      "id": "mkfs", "name": "mkfs", "category": "disk",
+      "summary": "Create a filesystem on a partition or volume.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo mkfs.ext4 -L backups /dev/sdb1", "note": "Format a new volume as ext4" }
+      ],
+      "danger": "Erases everything on the device."
+    },
+    {
+      "id": "swap", "name": "swapon", "category": "disk",
+      "summary": "Add swap space with `fallocate`, `mkswap` and `swapon`. Saves small VPSs from OOM kills during Composer or npm builds.",
+      "aliases": ["fallocate", "mkswap", "swapoff"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile", "note": "Create a 2 GB file only root can read" },
+        { "cmd": "sudo mkswap /swapfile && sudo swapon /swapfile", "note": "Turn it into swap and enable it" },
+        { "cmd": "echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab", "note": "Keep it after reboot" },
+        { "cmd": "swapon --show", "note": "Active swap areas" }
+      ]
+    },
+    {
+      "id": "iostat", "name": "iostat", "category": "disk",
+      "summary": "Disk read/write rates and utilisation per device.",
+      "examples": [
+        { "cmd": "iostat -xz 2 5", "note": "Extended stats every 2 seconds; `%util` near 100 means the disk is saturated" }
+      ],
+      "tips": ["Part of the `sysstat` package."]
+    },
+    {
+      "id": "quota", "name": "quota", "category": "disk",
+      "summary": "Show a user's disk quota, the limit on shared and cPanel hosting.",
+      "examples": [
+        { "cmd": "quota -s", "note": "Your usage and limits in human sizes" },
+        { "cmd": "sudo quota -s -u example", "note": "Another account's quota" }
+      ]
+    },
+    {
+      "id": "tar", "name": "tar", "category": "archives",
+      "summary": "Pack and unpack archives such as `.tar.gz` backups and release bundles.",
+      "tags": ["backup", "extract", "compress", "tar.gz"],
+      "examples": [
+        { "cmd": "tar -czf site-$(date +%F).tar.gz -C /var/www example.com", "note": "Compressed backup of a site folder" },
+        { "cmd": "tar -czf release.tar.gz --exclude=node_modules --exclude=.git .", "note": "Bundle a project without heavy folders" },
+        { "cmd": "tar -xzf latest.tar.gz", "note": "Extract here" },
+        { "cmd": "tar -xzf backup.tar.gz -C /tmp/restore", "note": "Extract into a folder" },
+        { "cmd": "tar -tzf backup.tar.gz | head", "note": "List contents without extracting" },
+        { "cmd": "tar -xzf backup.tar.gz example.com/wp-config.php", "note": "Restore one file" }
+      ],
+      "tips": ["Remember the flags: c create, x extract, t list, z gzip, J xz, f file, v verbose."]
+    },
+    {
+      "id": "gzip", "name": "gzip", "category": "archives",
+      "summary": "Compress or decompress single files.",
+      "aliases": ["gunzip"],
+      "examples": [
+        { "cmd": "gzip -9 dump.sql", "note": "Compress to `dump.sql.gz` (removes the original)" },
+        { "cmd": "gunzip -k dump.sql.gz", "note": "Decompress and keep the `.gz`" },
+        { "cmd": "gunzip < dump.sql.gz | mysql example_db", "note": "Import a compressed dump without unpacking to disk" }
+      ]
+    },
+    {
+      "id": "zip", "name": "zip", "category": "archives",
+      "summary": "Create `.zip` files, the format clients and cPanel File Manager expect.",
+      "examples": [
+        { "cmd": "zip -r theme.zip my-theme -x '*.git*' -x '*node_modules*'", "note": "Zip a WordPress theme for upload" },
+        { "cmd": "zip -r -e private.zip exports/", "note": "Password protected zip" }
+      ]
+    },
+    {
+      "id": "unzip", "name": "unzip", "category": "archives",
+      "summary": "Extract `.zip` files.",
+      "examples": [
+        { "cmd": "unzip plugin.zip -d wp-content/plugins/", "note": "Extract into a folder" },
+        { "cmd": "unzip -l archive.zip", "note": "List contents first" },
+        { "cmd": "unzip -o update.zip", "note": "Overwrite existing files without asking" }
+      ]
+    },
+    {
+      "id": "xz", "name": "xz", "category": "archives",
+      "summary": "Very high compression for long-term backups.",
+      "aliases": ["unxz"],
+      "examples": [
+        { "cmd": "xz -T0 -9 dump.sql", "note": "Compress using all CPU cores" },
+        { "cmd": "tar -cJf logs-2026.tar.xz logs/", "note": "tar with xz (`J`)" }
+      ]
+    },
+    {
+      "id": "apt", "name": "apt", "category": "packages",
+      "summary": "Install, update and remove packages on Debian and Ubuntu.",
+      "tags": ["install", "update", "upgrade", "ubuntu"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo apt update && sudo apt upgrade", "note": "Refresh package lists, then upgrade" },
+        { "cmd": "sudo apt install nginx php8.3-fpm php8.3-mysql php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip php8.3-intl", "note": "A typical Laravel stack" },
+        { "cmd": "apt list --installed | grep php", "note": "Installed PHP packages" },
+        { "cmd": "apt policy php8.3", "note": "Available versions and which repository they come from" },
+        { "cmd": "sudo apt autoremove --purge", "note": "Remove packages nothing depends on any more" }
+      ],
+      "tips": ["Ubuntu ships one PHP version per release. Many servers add the `ppa:ondrej/php` repository for others."]
+    },
+    {
+      "id": "dpkg", "name": "dpkg", "category": "packages",
+      "summary": "Low level Debian package tool: what is installed and which package owns a file.",
+      "examples": [
+        { "cmd": "dpkg -l | grep -i mariadb", "note": "Is a package installed" },
+        { "cmd": "dpkg -S /usr/sbin/nginx", "note": "Which package installed a file" },
+        { "cmd": "sudo dpkg --configure -a", "note": "Fix an interrupted install" }
+      ]
+    },
+    {
+      "id": "dnf", "name": "dnf", "category": "packages",
+      "summary": "Package manager on AlmaLinux, Rocky, RHEL and CloudLinux (`yum` on older ones).",
+      "aliases": ["yum"],
+      "root": true,
+      "examples": [
+        { "cmd": "sudo dnf check-update", "note": "Available updates" },
+        { "cmd": "sudo dnf upgrade -y", "note": "Upgrade everything" },
+        { "cmd": "sudo dnf install -y epel-release", "note": "Enable EPEL for extra tools such as htop and fail2ban" },
+        { "cmd": "dnf provides '*/bin/dig'", "note": "Which package contains a command" }
+      ]
+    },
+    {
+      "id": "rpm", "name": "rpm", "category": "packages",
+      "summary": "Query installed packages on RHEL-family systems.",
+      "examples": [
+        { "cmd": "rpm -qa | grep -i php", "note": "Installed PHP packages (on cPanel: `ea-php83-*`)" },
+        { "cmd": "rpm -qf /usr/sbin/httpd", "note": "Which package owns a file" }
+      ]
+    },
+    {
+      "id": "snap", "name": "snap", "category": "packages",
+      "summary": "Ubuntu snap packages, e.g. how the Certbot docs install certbot.",
+      "root": true,
+      "examples": [
+        { "cmd": "sudo snap install --classic certbot", "note": "Install certbot" },
+        { "cmd": "snap list", "note": "Installed snaps" }
+      ]
+    },
+    {
+      "id": "mysql", "name": "mysql", "category": "databases",
+      "summary": "MySQL and MariaDB command line client.",
+      "tags": ["mariadb", "import", "sql"],
+      "examples": [
+        { "cmd": "mysql -u example_user -p example_db", "note": "Connect (asks for the password)" },
+        { "cmd": "mysql -u example_user -p example_db < dump.sql", "note": "Import a dump" },
+        { "cmd": "mysql -u root -p -e 'SHOW PROCESSLIST;'", "note": "Running queries (find the slow one)" },
+        { "cmd": "mysql -u root -p -e \"SELECT table_schema, ROUND(SUM(data_length + index_length)/1024/1024) AS mb FROM information_schema.tables GROUP BY table_schema;\"", "note": "Size of every database in MB" },
+        { "cmd": "sudo mysql -e \"CREATE DATABASE example_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'example_user'@'localhost' IDENTIFIED BY 'change-me'; GRANT ALL ON example_db.* TO 'example_user'@'localhost';\"", "note": "New database and user for an app" }
+      ],
+      "tips": ["Put credentials in `~/.my.cnf` (mode 600) instead of typing `-pPassword`, which leaks into shell history and `ps`."]
+    },
+    {
+      "id": "mysqldump", "name": "mysqldump", "category": "databases",
+      "summary": "Back up MySQL/MariaDB databases as SQL.",
+      "tags": ["backup", "export"],
+      "examples": [
+        { "cmd": "mysqldump --single-transaction --quick -u example_user -p example_db | gzip > example_db-$(date +%F).sql.gz", "note": "Consistent InnoDB backup without locking the site" },
+        { "cmd": "mysqldump -u example_user -p --no-data example_db > schema.sql", "note": "Structure only" },
+        { "cmd": "mysqldump -u example_user -p example_db wp_options wp_posts > some-tables.sql", "note": "Selected tables" },
+        { "cmd": "mysqldump --single-transaction --all-databases --routines --events -u root -p > all.sql", "note": "Whole server" }
+      ],
+      "tips": ["On MariaDB 11 the tool is also called `mariadb-dump`."]
+    },
+    {
+      "id": "mysqladmin", "name": "mysqladmin", "category": "databases",
+      "summary": "Server status and admin tasks for MySQL and MariaDB.",
+      "examples": [
+        { "cmd": "mysqladmin -u root -p status", "note": "Uptime, threads, queries per second" },
+        { "cmd": "mysqladmin -u root -p processlist", "note": "Current connections" },
+        { "cmd": "mysqladmin -u root -p ping", "note": "Is the server alive (`mysqld is alive`)" }
+      ]
+    },
+    {
+      "id": "mysqlcheck", "name": "mysqlcheck", "category": "databases",
+      "summary": "Check, repair and optimise tables.",
+      "examples": [
+        { "cmd": "mysqlcheck -u root -p --all-databases --check", "note": "Look for corrupted tables" },
+        { "cmd": "mysqlcheck -u root -p --auto-repair example_db", "note": "Repair a crashed MyISAM table (common after a full disk)" },
+        { "cmd": "mysqlcheck -u root -p --optimize example_db", "note": "Reclaim space after big deletes" }
+      ]
+    },
+    {
+      "id": "redis-cli", "name": "redis-cli", "category": "databases",
+      "summary": "Talk to Redis: queues, cache and sessions.",
+      "tags": ["redis", "cache", "queue"],
+      "examples": [
+        { "cmd": "redis-cli ping", "note": "Replies `PONG` when Redis is up" },
+        { "cmd": "redis-cli info memory | grep used_memory_human", "note": "Memory in use" },
+        { "cmd": "redis-cli --scan --pattern 'laravel_cache:*' | head", "note": "Find keys safely (never `KEYS *` in production)" },
+        { "cmd": "redis-cli llen queues:default", "note": "Jobs waiting in the default Laravel queue" },
+        { "cmd": "redis-cli -n 1 flushdb", "note": "Empty database 1 only" }
+      ],
+      "danger": "`flushall` empties every database, including sessions and queued jobs."
+    },
+    {
+      "id": "psql", "name": "psql", "category": "databases",
+      "summary": "PostgreSQL command line client.",
+      "examples": [
+        { "cmd": "sudo -u postgres psql", "note": "Connect as the postgres superuser" },
+        { "cmd": "psql -h 127.0.0.1 -U example_user -d example_db", "note": "Connect as an app user" },
+        { "cmd": "psql -U example_user -d example_db -c '\\dt'", "note": "List tables" }
+      ]
+    },
+    {
+      "id": "pg_dump", "name": "pg_dump", "category": "databases",
+      "summary": "Back up a PostgreSQL database; restore with `pg_restore`.",
+      "aliases": ["pg_restore"],
+      "examples": [
+        { "cmd": "pg_dump -U example_user -Fc example_db > example_db.dump", "note": "Compressed custom format backup" },
+        { "cmd": "pg_restore -U example_user -d example_db --clean example_db.dump", "note": "Restore it" }
+      ]
+    },
+    {
+      "id": "uname", "name": "uname", "category": "system",
+      "summary": "Kernel name, version and architecture.",
+      "examples": [
+        { "cmd": "uname -a", "note": "Everything in one line" },
+        { "cmd": "uname -m", "note": "`x86_64` or `aarch64` (matters when downloading binaries)" }
+      ]
+    },
+    {
+      "id": "os-release", "name": "cat /etc/os-release", "category": "system",
+      "summary": "Which Linux distribution and version is this server running.",
+      "aliases": ["lsb_release", "os-release"],
+      "examples": [
+        { "cmd": "cat /etc/os-release", "note": "Works on every modern distro" },
+        { "cmd": "lsb_release -a", "note": "Debian/Ubuntu alternative" }
+      ]
+    },
+    {
+      "id": "nproc", "name": "nproc", "category": "system",
+      "summary": "Number of CPU cores; `lscpu` gives the details.",
+      "aliases": ["lscpu"],
+      "examples": [
+        { "cmd": "nproc", "note": "Compare with the load average from `uptime`" },
+        { "cmd": "lscpu | grep -E 'Model name|^CPU\\(s\\)'", "note": "CPU model and core count" }
+      ]
+    },
+    {
+      "id": "env", "name": "env", "category": "system",
+      "summary": "Show environment variables or run a command with extra ones.",
+      "aliases": ["printenv"],
+      "examples": [
+        { "cmd": "env | sort", "note": "All variables" },
+        { "cmd": "printenv PATH", "note": "One variable" },
+        { "cmd": "env APP_ENV=testing php artisan config:show app.env", "note": "Run a command with a variable set" }
+      ]
+    },
+    {
+      "id": "export", "name": "export", "category": "system",
+      "summary": "Set an environment variable for this shell and its child processes.",
+      "examples": [
+        { "cmd": "export PATH=\"$HOME/.config/composer/vendor/bin:$PATH\"", "note": "Make global Composer tools runnable (add to `~/.bashrc`)" },
+        { "cmd": "export COMPOSER_ALLOW_SUPERUSER=1", "note": "Silence Composer's root warning in containers" }
+      ]
+    },
+    {
+      "id": "which", "name": "which", "category": "system",
+      "summary": "Find which executable runs for a command name.",
+      "aliases": ["type", "command"],
+      "examples": [
+        { "cmd": "which php composer node", "note": "Full paths, handy for cron lines" },
+        { "cmd": "type -a php", "note": "Every match, including aliases and functions" },
+        { "cmd": "command -v wp || echo 'WP-CLI not installed'", "note": "Portable check inside scripts" }
+      ]
+    },
+    {
+      "id": "history", "name": "history", "category": "system",
+      "summary": "Your shell command history.",
+      "examples": [
+        { "cmd": "history | grep artisan", "note": "Find a command you ran before" },
+        { "cmd": "history -d 512", "note": "Delete one entry (e.g. one with a password)" }
+      ],
+      "tips": ["Ctrl+R searches history as you type. Start a command with a space to keep it out of history when `HISTCONTROL=ignorespace` is set."]
+    },
+    {
+      "id": "alias", "name": "alias", "category": "system",
+      "summary": "Create short names for commands you type often.",
+      "examples": [
+        { "cmd": "alias art='php artisan'", "note": "Then `art migrate`" },
+        { "cmd": "alias nt='sudo nginx -t && sudo systemctl reload nginx'", "note": "Test and reload nginx in two letters" },
+        { "cmd": "alias", "note": "List current aliases (save them in `~/.bash_aliases`)" }
+      ]
+    },
+    {
+      "id": "source", "name": "source", "category": "system",
+      "summary": "Run a file in the current shell, e.g. to reload `~/.bashrc`.",
+      "examples": [
+        { "cmd": "source ~/.bashrc", "note": "Apply new aliases without logging out" },
+        { "cmd": "set -a && source .env && set +a", "note": "Load simple KEY=value lines from `.env` into the shell" }
+      ]
+    },
+    {
+      "id": "ulimit", "name": "ulimit", "category": "system",
+      "summary": "Show or set per-process limits such as open files.",
+      "examples": [
+        { "cmd": "ulimit -n", "note": "Max open files (\"Too many open files\" errors)" },
+        { "cmd": "cat /proc/$(pgrep -o nginx)/limits | grep 'open files'", "note": "The limit a running service actually got" }
+      ]
+    },
+    {
+      "id": "sysctl", "name": "sysctl", "category": "system",
+      "summary": "Read and set kernel parameters.",
+      "root": true,
+      "examples": [
+        { "cmd": "sysctl vm.swappiness", "note": "How eagerly the kernel swaps" },
+        { "cmd": "sudo sysctl -w vm.swappiness=10", "note": "Change it until reboot" },
+        { "cmd": "sudo sysctl --system", "note": "Apply files in `/etc/sysctl.d/`" }
+      ]
+    },
+    {
+      "id": "sha256sum", "name": "sha256sum", "category": "system",
+      "summary": "Checksums to verify downloads and detect changed files.",
+      "aliases": ["md5sum"],
+      "examples": [
+        { "cmd": "sha256sum wordpress.tar.gz", "note": "Compare with the published checksum" },
+        { "cmd": "find . -name '*.php' -exec sha256sum {} + > ~/checksums.txt", "note": "Snapshot of PHP files" },
+        { "cmd": "sha256sum -c --quiet ~/checksums.txt", "note": "Later: list only files that changed" }
+      ]
+    },
+    {
+      "id": "base64", "name": "base64", "category": "system",
+      "summary": "Encode and decode Base64.",
+      "examples": [
+        { "cmd": "echo 'ZXhhbXBsZQ==' | base64 -d", "note": "Decode a string (e.g. something found in a hacked file)" },
+        { "cmd": "base64 -w0 logo.png > logo.b64", "note": "Encode a file on one line" }
+      ]
     }
   ]
 }
