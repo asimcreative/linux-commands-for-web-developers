@@ -99,7 +99,7 @@ The ones that work inside your home directory will (`ls`, `find`, `grep`, `tar`,
 Ubuntu and Debian are the most common VPS images. The tips cover the usual differences on AlmaLinux, Rocky Linux and CloudLinux, which most cPanel servers run.
 
 **Are the examples tested?**
-Every example is checked for valid shell syntax, uses only placeholder domains (`example.com`) and documentation IP ranges (`203.0.113.0/24`), and the commands themselves were checked against their man pages. They are not run automatically, because most of them change a server.
+Every example is checked for valid shell syntax, uses only placeholder domains (`example.com`) and documentation IP ranges (`203.0.113.0/24`). They are not run automatically, because most of them change a server, so if you spot a flag that behaves differently on your distro, please open an issue.
 
 **Can I use this in my own docs or training?**
 Yes. The content is CC BY 4.0: credit the project with a link. The code is MIT.
