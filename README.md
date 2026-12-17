@@ -2,11 +2,7 @@
 
 A searchable Linux commands cheat sheet for web developers who run Laravel, WordPress or plain PHP sites on a VPS or a cPanel server. 182 commands in 16 categories (files, permissions, processes, systemd, nginx, Apache, PHP-FPM, cron, SSH, logs, disk, databases and cPanel/WHM), each with real, copyable examples and the gotchas that bite in production.
 
-[![CI](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/demo-live-f7b32b)](https://asimcreative.github.io/linux-commands-for-web-developers/)
-[![Commands](https://img.shields.io/badge/commands-182-0d1117)](COMMANDS.md)
-[![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
-[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT)
+[![CI](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/demo-live-f7b32b)](https://asimcreative.github.io/linux-commands-for-web-developers/) [![Commands](https://img.shields.io/badge/commands-182-0d1117)](COMMANDS.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT)
 
 **Live demo: https://asimcreative.github.io/linux-commands-for-web-developers/**
 
@@ -92,17 +88,13 @@ tests/                  node:test suites
 
 ## FAQ
 
-**Will these commands work on my shared cPanel hosting?**
-The ones that work inside your home directory will (`ls`, `find`, `grep`, `tar`, `mysqldump`, `crontab`, `rsync`, `wp`, `php`...). Anything marked *root* or using `sudo` needs a VPS or a dedicated server. The cPanel section notes which tools run as the account user.
+**Will these commands work on my shared cPanel hosting?** The ones that work inside your home directory will (`ls`, `find`, `grep`, `tar`, `mysqldump`, `crontab`, `rsync`, `wp`, `php`...). Anything marked *root* or using `sudo` needs a VPS or a dedicated server. The cPanel section notes which tools run as the account user.
 
-**Why Ubuntu examples?**
-Ubuntu and Debian are the most common VPS images. The tips cover the usual differences on AlmaLinux, Rocky Linux and CloudLinux, which most cPanel servers run.
+**Why Ubuntu examples?** Ubuntu and Debian are the most common VPS images. The tips cover the usual differences on AlmaLinux, Rocky Linux and CloudLinux, which most cPanel servers run.
 
-**Are the examples tested?**
-Every example is checked for valid shell syntax, uses only placeholder domains (`example.com`) and documentation IP ranges (`203.0.113.0/24`). They are not run automatically, because most of them change a server, so if you spot a flag that behaves differently on your distro, please open an issue.
+**Are the examples tested?** Every example is checked for valid shell syntax, uses only placeholder domains (`example.com`) and documentation IP ranges (`203.0.113.0/24`). They are not run automatically, because most of them change a server, so if you spot a flag that behaves differently on your distro, please open an issue.
 
-**Can I use this in my own docs or training?**
-Yes. The content is CC BY 4.0: credit the project with a link. The code is MIT.
+**Can I use this in my own docs or training?** Yes. The content is CC BY 4.0: credit the project with a link. The code is MIT.
 
 ## Contributing
 
