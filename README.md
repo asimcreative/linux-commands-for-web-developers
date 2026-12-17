@@ -2,9 +2,9 @@
 
 A searchable Linux commands cheat sheet for web developers who run Laravel, WordPress or plain PHP sites on a VPS or a cPanel server. 182 commands in 16 categories (files, permissions, processes, systemd, nginx, Apache, PHP-FPM, cron, SSH, logs, disk, databases and cPanel/WHM), each with real, copyable examples and the gotchas that bite in production.
 
+[![CI](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/demo-live-f7b32b)](https://asimcreative.github.io/linux-commands-for-web-developers/)
 [![Commands](https://img.shields.io/badge/commands-182-0d1117)](COMMANDS.md)
-[![Tests](https://img.shields.io/badge/tests-node%20--test-339933)](#run-locally)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT)
 
