@@ -4,11 +4,7 @@ Linux Commands for Web Developers is a free, open-source, searchable Linux comma
 
 **Live demo: https://asimcreative.github.io/linux-commands-for-web-developers/** · Run it locally: `git clone https://github.com/asimcreative/linux-commands-for-web-developers.git && cd linux-commands-for-web-developers && npm start`
 
-[![CI](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/demo-live-f7b32b)](https://asimcreative.github.io/linux-commands-for-web-developers/)
-[![Commands](https://img.shields.io/badge/commands-182-0d1117)](COMMANDS.md)
-[![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
-[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT)
+[![CI](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/demo-live-f7b32b)](https://asimcreative.github.io/linux-commands-for-web-developers/) [![Commands](https://img.shields.io/badge/commands-182-0d1117)](COMMANDS.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE) [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT)
 
 ![Linux Commands for Web Developers: search box, category filters and command cards with copyable examples](docs/screenshot.png)
 
