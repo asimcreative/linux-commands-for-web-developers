@@ -4,16 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Linux Commands for Web Developers: VPS and cPanel cheat sheet</title>
-  <meta name="description" content="Searchable cheat sheet of 180 Linux commands for web developers on VPS and cPanel servers: permissions, nginx, PHP-FPM, systemd, cron, SSH, logs and disk.">
+  <meta name="description" content="Searchable cheat sheet of 182 Linux commands for web developers on VPS and cPanel servers: permissions, nginx, PHP-FPM, systemd, cron, SSH, logs and disk.">
   <meta name="author" content="Muhammad Asim Saleem">
   <meta name="theme-color" content="#0d1117">
   <link rel="canonical" href="https://asimcreative.github.io/linux-commands-for-web-developers/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Linux Commands for Web Developers">
   <meta property="og:title" content="Linux Commands for Web Developers: VPS and cPanel cheat sheet">
-  <meta property="og:description" content="180 Linux commands with real examples for Laravel, WordPress, nginx, Apache and PHP-FPM servers. Instant search, copy buttons, no tracking.">
+  <meta property="og:description" content="182 Linux commands with real examples for Laravel, WordPress, nginx, Apache and PHP-FPM servers. Instant search, copy buttons, no tracking.">
   <meta property="og:url" content="https://asimcreative.github.io/linux-commands-for-web-developers/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://asimcreative.github.io/linux-commands-for-web-developers/docs/screenshot.png">
+  <meta property="og:image:alt" content="Linux Commands for Web Developers: search box, category filters and command cards with copyable examples">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Linux Commands for Web Developers">
   <meta name="twitter:description" content="Searchable Linux cheat sheet for VPS and cPanel servers, with real examples.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -26,7 +28,63 @@
     "url": "https://asimcreative.github.io/linux-commands-for-web-developers/",
     "inLanguage": "en",
     "license": "https://creativecommons.org/licenses/by/4.0/",
-    "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+    "isAccessibleForFree": true,
+    "image": "https://asimcreative.github.io/linux-commands-for-web-developers/docs/screenshot.png",
+    "about": ["Linux commands", "VPS", "cPanel", "nginx", "PHP-FPM"],
+    "author": {
+      "@type": "Person",
+      "name": "Muhammad Asim Saleem",
+      "url": "https://www.asimsaleem.dev",
+      "sameAs": ["https://github.com/asimcreative", "https://www.linkedin.com/in/asimcreative"]
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Will these commands work on shared cPanel hosting?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The ones that work inside your home directory will, such as ls, find, grep, tar, mysqldump, crontab, rsync, wp and php. Anything marked root or using sudo needs a VPS or a dedicated server, and the cPanel section notes which tools run as the account user."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why are the examples written for Ubuntu?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ubuntu and Debian are the most common VPS images. The tips cover the usual differences on AlmaLinux, Rocky Linux and CloudLinux, which most cPanel servers run."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are the examples tested?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every example is checked for valid shell syntax and uses only placeholder domains and documentation IP ranges. They are not run automatically, because most of them change a server."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use this cheat sheet in my own docs or training?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The content is licensed under CC BY 4.0, so credit the project with a link. The code is MIT licensed."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is it free, and does it track me?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, it is free and open source, and nothing is tracked: no cookies, no analytics, and nothing loads from a CDN."
+        }
+      }
+    ]
   }
   </script>
   <script>
@@ -92,6 +150,36 @@
         <ul id="conventions"></ul>
       </aside>
     </div>
+
+    <section class="wrap about" aria-labelledby="about-title">
+      <div class="about-intro">
+        <h2 id="about-title">About this cheat sheet</h2>
+        <p>Linux Commands for Web Developers is a free, open-source cheat sheet for developers who run Laravel, WordPress or plain PHP sites on a VPS or a cPanel server. It covers 182 commands in 16 categories, each with real examples you can copy and the gotchas that bite in production. It is built by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a>, and every command is also available as <a href="https://github.com/asimcreative/linux-commands-for-web-developers/blob/main/COMMANDS.md">plain Markdown</a>.</p>
+      </div>
+      <h2 class="faq-title">Frequently asked questions</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <h3>Will these commands work on shared cPanel hosting?</h3>
+          <p>The ones that work inside your home directory will, such as ls, find, grep, tar, mysqldump, crontab, rsync, wp and php. Anything marked root or using sudo needs a VPS or a dedicated server, and the cPanel section notes which tools run as the account user.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why are the examples written for Ubuntu?</h3>
+          <p>Ubuntu and Debian are the most common VPS images. The tips cover the usual differences on AlmaLinux, Rocky Linux and CloudLinux, which most cPanel servers run.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Are the examples tested?</h3>
+          <p>Every example is checked for valid shell syntax and uses only placeholder domains and documentation IP ranges. They are not run automatically, because most of them change a server.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I use this cheat sheet in my own docs or training?</h3>
+          <p>Yes. The content is licensed under CC BY 4.0, so credit the project with a link. The code is MIT licensed.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is it free, and does it track me?</h3>
+          <p>Yes, it is free and open source, and nothing is tracked: no cookies, no analytics, and nothing loads from a CDN.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

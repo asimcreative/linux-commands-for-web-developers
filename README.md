@@ -1,6 +1,8 @@
-# Linux Commands for Web Developers
+# Linux Commands for Web Developers: VPS and cPanel cheat sheet
 
-A searchable Linux commands cheat sheet for web developers who run Laravel, WordPress or plain PHP sites on a VPS or a cPanel server. 182 commands in 16 categories (files, permissions, processes, systemd, nginx, Apache, PHP-FPM, cron, SSH, logs, disk, databases and cPanel/WHM), each with real, copyable examples and the gotchas that bite in production.
+Linux Commands for Web Developers is a free, open-source, searchable Linux commands cheat sheet for web developers who run Laravel, WordPress or plain PHP sites on a VPS or a cPanel server. It covers 182 commands in 16 categories (files, permissions, processes, systemd, nginx, Apache, PHP-FPM, cron, SSH, logs, disk, databases and cPanel/WHM), each with real, copyable examples and the gotchas that bite in production. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+**Live demo: https://asimcreative.github.io/linux-commands-for-web-developers/** · Run it locally: `git clone https://github.com/asimcreative/linux-commands-for-web-developers.git && cd linux-commands-for-web-developers && npm start`
 
 [![CI](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/linux-commands-for-web-developers/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/demo-live-f7b32b)](https://asimcreative.github.io/linux-commands-for-web-developers/)
@@ -8,11 +10,11 @@ A searchable Linux commands cheat sheet for web developers who run Laravel, Word
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT)
 
-**Live demo: https://asimcreative.github.io/linux-commands-for-web-developers/**
+![Linux Commands for Web Developers: search box, category filters and command cards with copyable examples](docs/screenshot.png)
 
 Prefer plain text? Every command and example is also in [COMMANDS.md](COMMANDS.md).
 
-## Why this one
+## Features
 
 - **Written for web work, not for sysadmin exams.** Examples use real paths and tasks: `storage/logs/laravel.log`, `/etc/nginx/sites-available`, PHP-FPM sockets, `wp-content/uploads`, `.env` files and queue workers.
 - **Search by problem.** Type `disk full`, `502`, `permission denied`, `open ports`, `ssl` or `queue workers` and the right commands come up, not only exact names.
@@ -86,23 +88,32 @@ js/app.js               rendering, filters, copy buttons, deep links, shortcuts
 js/search.js            search and text helpers (pure, unit tested)
 data/commands.json      all content: the single source of truth
 COMMANDS.md             Markdown version, built from the JSON
+docs/screenshot.png     preview image for the README and social cards
 scripts/                local server and Markdown builder
 tests/                  node:test suites
 ```
 
 ## FAQ
 
-**Will these commands work on my shared cPanel hosting?**
+### Will these commands work on shared cPanel hosting?
+
 The ones that work inside your home directory will (`ls`, `find`, `grep`, `tar`, `mysqldump`, `crontab`, `rsync`, `wp`, `php`...). Anything marked *root* or using `sudo` needs a VPS or a dedicated server. The cPanel section notes which tools run as the account user.
 
-**Why Ubuntu examples?**
+### Why are the examples written for Ubuntu?
+
 Ubuntu and Debian are the most common VPS images. The tips cover the usual differences on AlmaLinux, Rocky Linux and CloudLinux, which most cPanel servers run.
 
-**Are the examples tested?**
-Every example is checked for valid shell syntax, uses only placeholder domains (`example.com`) and documentation IP ranges (`203.0.113.0/24`). They are not run automatically, because most of them change a server, so if you spot a flag that behaves differently on your distro, please open an issue.
+### Are the examples tested?
 
-**Can I use this in my own docs or training?**
+Every example is checked for valid shell syntax and uses only placeholder domains (`example.com`) and documentation IP ranges (`203.0.113.0/24`). They are not run automatically, because most of them change a server, so if you spot a flag that behaves differently on your distro, please open an issue.
+
+### Can I use this cheat sheet in my own docs or training?
+
 Yes. The content is CC BY 4.0: credit the project with a link. The code is MIT.
+
+### Is it free, and does it track me?
+
+Yes, it is free and open source. The page sets no cookies, has no analytics and loads nothing from a CDN.
 
 ## Contributing
 
