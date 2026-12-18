@@ -661,7 +661,7 @@
       "examples": [
         { "cmd": "watch -n 2 'ss -s'", "note": "Socket summary every 2 seconds" },
         { "cmd": "watch -d 'ls -l storage/logs'", "note": "Highlight what changed" },
-        { "cmd": "watch -n 5 'redis-cli llen queues:default'", "note": "Watch a Laravel Redis queue drain" }
+        { "cmd": "watch -n 5 'redis-cli llen laravel-database-queues:default'", "note": "Watch a Laravel Redis queue drain (the key starts with the app's `REDIS_PREFIX`, see `redis-cli`)" }
       ]
     },
     {
@@ -1715,8 +1715,8 @@
       "examples": [
         { "cmd": "redis-cli ping", "note": "Replies `PONG` when Redis is up" },
         { "cmd": "redis-cli info memory | grep used_memory_human", "note": "Memory in use" },
-        { "cmd": "redis-cli --scan --pattern 'laravel_cache:*' | head", "note": "Find keys safely (never `KEYS *` in production)" },
-        { "cmd": "redis-cli llen queues:default", "note": "Jobs waiting in the default Laravel queue" },
+        { "cmd": "redis-cli --scan --pattern '*cache*' | head", "note": "Find Laravel cache keys safely (never `KEYS *` in production)" },
+        { "cmd": "redis-cli llen laravel-database-queues:default", "note": "Jobs waiting in the default Laravel queue. Keys start with `REDIS_PREFIX`: `<app-name>-database-` by default since Laravel 12, `<app_name>_database_` before" },
         { "cmd": "redis-cli -n 1 flushdb", "note": "Empty database 1 only" }
       ],
       "danger": "`flushall` empties every database, including sessions and queued jobs."

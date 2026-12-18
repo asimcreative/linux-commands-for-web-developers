@@ -1050,8 +1050,8 @@ watch -n 2 'ss -s'
 # Highlight what changed
 watch -d 'ls -l storage/logs'
 
-# Watch a Laravel Redis queue drain
-watch -n 5 'redis-cli llen queues:default'
+# Watch a Laravel Redis queue drain (the key starts with the app's REDIS_PREFIX, see redis-cli)
+watch -n 5 'redis-cli llen laravel-database-queues:default'
 ```
 
 ### timeout
@@ -2631,11 +2631,11 @@ redis-cli ping
 # Memory in use
 redis-cli info memory | grep used_memory_human
 
-# Find keys safely (never KEYS * in production)
-redis-cli --scan --pattern 'laravel_cache:*' | head
+# Find Laravel cache keys safely (never KEYS * in production)
+redis-cli --scan --pattern '*cache*' | head
 
-# Jobs waiting in the default Laravel queue
-redis-cli llen queues:default
+# Jobs waiting in the default Laravel queue. Keys start with REDIS_PREFIX: <app-name>-database- by default since Laravel 12, <app_name>_database_ before
+redis-cli llen laravel-database-queues:default
 
 # Empty database 1 only
 redis-cli -n 1 flushdb
