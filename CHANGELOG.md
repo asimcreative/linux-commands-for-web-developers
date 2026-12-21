@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## Unreleased
 
 - Fixed the Laravel Redis examples in `redis-cli` and `watch`: they used the bare key `queues:default` and the pattern `laravel_cache:*`, which match nothing in a default Laravel app because every key starts with `REDIS_PREFIX` (`laravel-database-` since Laravel 12, `laravel_database_` before). The queue examples now use `laravel-database-queues:default` and explain the prefix, and the cache scan uses `*cache*`. `COMMANDS.md` rebuilt.
+- Security: `npm start` listened on all network interfaces and served every file in the folder, so anyone on the same network could read the repository, `.git` included. It now listens on `127.0.0.1` (`HOST=0.0.0.0` opts in to network access) and never serves paths with a dot segment. New tests cover both.
 
 ## 1.0.0 - 2026-12-16
 

@@ -64,14 +64,14 @@ Requires Node.js 22 or newer. There are no dependencies to install.
 ```bash
 git clone https://github.com/asimcreative/linux-commands-for-web-developers.git
 cd linux-commands-for-web-developers
-npm start          # http://localhost:8080
+npm start          # http://127.0.0.1:8080
 ```
 
 Browsers block `fetch()` and ES modules on `file://` URLs, so open the page through `npm start` (or any static server such as `php -S localhost:8080`) instead of double-clicking `index.html`.
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Serve the site with a tiny zero-dependency Node server (`PORT` changes the port) |
+| `npm start` | Serve the site with a tiny zero-dependency Node server (`PORT` changes the port; it listens on `127.0.0.1` only, `HOST=0.0.0.0` opens it to your network) |
 | `npm test` | Check the data schema, placeholder domains and IPs, shell syntax of every example (with `bash -n`), search ranking, Markdown sync and page basics |
 | `npm run build` | Rebuild `COMMANDS.md` from `data/commands.json` |
 
