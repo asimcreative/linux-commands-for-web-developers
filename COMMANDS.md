@@ -1937,9 +1937,13 @@ sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin|port'
 
 # Apply changes (sshd service on RHEL)
 sudo sshd -t && sudo systemctl reload ssh
+
+# Apply a new Port or ListenAddress on Ubuntu 24.04 and newer
+sudo sshd -t && sudo systemctl daemon-reload && sudo systemctl restart ssh.socket
 ```
 
 - Keep your current session open and test a new login in a second terminal before closing it.
+- On Ubuntu since 22.10 systemd holds the SSH port (`ssh.socket`), so reloading `ssh` does not change the port. Allow the new port in the firewall first.
 
 ### scp
 
@@ -2075,6 +2079,8 @@ last reboot | head
 # Recent failed login attempts
 sudo lastb | head -20
 ```
+
+- Debian 13 no longer ships `last` and `lastb`. Install `wtmpdb` and `libpam-wtmpdb` and run `wtmpdb last` for logins, and use `sudo lslogins --failed` for failed ones.
 
 ### w
 
