@@ -1276,9 +1276,13 @@
       "examples": [
         { "cmd": "sudo sshd -t", "note": "Test `/etc/ssh/sshd_config` (no output means OK)" },
         { "cmd": "sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin|port'", "note": "Effective settings" },
-        { "cmd": "sudo sshd -t && sudo systemctl reload ssh", "note": "Apply changes (`sshd` service on RHEL)" }
+        { "cmd": "sudo sshd -t && sudo systemctl reload ssh", "note": "Apply changes (`sshd` service on RHEL)" },
+        { "cmd": "sudo sshd -t && sudo systemctl daemon-reload && sudo systemctl restart ssh.socket", "note": "Apply a new `Port` or `ListenAddress` on Ubuntu 24.04 and newer" }
       ],
-      "tips": ["Keep your current session open and test a new login in a second terminal before closing it."]
+      "tips": [
+        "Keep your current session open and test a new login in a second terminal before closing it.",
+        "On Ubuntu since 22.10 systemd holds the SSH port (`ssh.socket`), so reloading `ssh` does not change the port. Allow the new port in the firewall first."
+      ]
     },
     {
       "id": "scp", "name": "scp", "category": "ssh",
@@ -1361,7 +1365,8 @@
         { "cmd": "last -n 20 -a", "note": "Last 20 logins with the source host" },
         { "cmd": "last reboot | head", "note": "When the server rebooted" },
         { "cmd": "sudo lastb | head -20", "note": "Recent failed login attempts" }
-      ]
+      ],
+      "tips": ["Debian 13 no longer ships `last` and `lastb`. Install `wtmpdb` and `libpam-wtmpdb` and run `wtmpdb last` for logins, and use `sudo lslogins --failed` for failed ones."]
     },
     {
       "id": "w", "name": "w", "category": "logs",
