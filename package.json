@@ -1,6 +1,6 @@
 {
   "name": "linux-commands-for-web-developers",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Searchable cheat sheet of 180 Linux commands web developers use on VPS and cPanel servers: files, permissions, processes, nginx, PHP-FPM, systemd, cron, SSH, logs and disk, each with real examples.",
   "type": "module",
   "private": true,
